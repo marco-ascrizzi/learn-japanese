@@ -21,6 +21,7 @@
 
 const LESSON_FILES = [
   'lessons/01-saluti.json',
+  'lessons/02-directions.json',
 ];
 
 let cache = null;

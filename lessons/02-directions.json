@@ -1,0 +1,148 @@
+{
+  "id": "02-directions",
+  "title_it": "Indicazioni stradali",
+  "prompt_it": "Ascolta e ripeti ad alta voce. Poi passa all'elemento successivo.",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione per frase nel campo source di ogni elemento. Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
+  "items": [
+    {
+      "ja": "新宿に行く道を教えてください。",
+      "romaji": "Shinjuku ni iku michi o oshiete kudasai.",
+      "it": "Mi dica come arrivare a Shinjuku.",
+      "expected_ja": "新宿に行く道を教えてください",
+      "expected_romaji": "shinjuku ni iku michi o oshiete kudasai",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 145262,
+        "owner": null,
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/145262",
+        "translation_id": 2699701,
+        "translation_owner": null,
+        "translation_note": "traduzione scelta tra più traduzioni Tatoeba con lo stesso senso (2699700/2699701/2699702)",
+        "note_it": "traduzione Tatoeba «Mi dirà come arrivare a Shinjuku?» riscritta in forma cortese affermativa, naturale per una richiesta di indicazioni"
+      }
+    },
+    {
+      "ja": "左に曲がれば、郵便局が見える。",
+      "romaji": "Hidari ni magareba, yūbinkyoku ga mieru.",
+      "it": "Girando a sinistra vedrai l'ufficio postale.",
+      "expected_ja": "左に曲がれば、郵便局が見える",
+      "expected_romaji": "hidari ni magareba, yuubinkyoku ga mieru",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 170932,
+        "owner": null,
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/170932",
+        "translation_id": 1000815,
+        "translation_owner": null
+      }
+    },
+    {
+      "ja": "この近くにトイレはありますか？",
+      "romaji": "Kono chikaku ni toire wa arimasu ka?",
+      "it": "C'è un bagno qui vicino?",
+      "expected_ja": "この近くにトイレはありますか",
+      "expected_romaji": "kono chikaku ni toire wa arimasu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 9466145,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/9466145",
+        "translation_id": 12257175,
+        "translation_owner": "bunbuku"
+      }
+    },
+    {
+      "ja": "歩くと遠いですか。",
+      "romaji": "Aruku to tōi desu ka.",
+      "it": "È distante se vado a piedi?",
+      "expected_ja": "歩くと遠いですか",
+      "expected_romaji": "aruku to tooi desu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 83205,
+        "owner": "small_snow",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/83205",
+        "translation_id": 5912638,
+        "translation_owner": "small_snow",
+        "note_it": "traduzione Tatoeba «È troppo lontano per andare a piedi?» resa più letterale e breve: «too» non è nel giapponese"
+      }
+    },
+    {
+      "ja": "ここで待っていてください。",
+      "romaji": "Koko de matte ite kudasai.",
+      "it": "Aspetta qui, per favore.",
+      "expected_ja": "ここで待っていてください",
+      "expected_romaji": "koko de matte ite kudasai",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 224540,
+        "owner": "small_snow",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/224540",
+        "translation_id": 1506235,
+        "translation_owner": "small_snow"
+      }
+    },
+    {
+      "ja": "近道をしよう。",
+      "romaji": "Michimichi o shiyō.",
+      "it": "Prendiamo una scorciatoia.",
+      "expected_ja": "近道をしよう",
+      "expected_romaji": "michimichi o shiyou",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 179791,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/179791",
+        "translation_id": 2916905,
+        "translation_owner": "bunbuku"
+      }
+    },
+    {
+      "ja": "ここに住んでいます。",
+      "romaji": "Koko ni sunde imasu.",
+      "it": "Abito qui.",
+      "expected_ja": "ここに住んでいます",
+      "expected_romaji": "koko ni sunde imasu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 13252758,
+        "owner": "atitarev",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/13252758",
+        "translation_id": 1488527,
+        "translation_owner": "atitarev"
+      }
+    },
+    {
+      "ja": "ここは病院です。",
+      "romaji": "Koko wa byōin desu.",
+      "it": "Questo è un ospedale.",
+      "expected_ja": "ここは病院です",
+      "expected_romaji": "koko wa byouin desu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 2604697,
+        "owner": "tommy_san",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/2604697",
+        "translation_id": 2601370,
+        "translation_owner": "tommy_san"
+      }
+    }
+  ]
+}
