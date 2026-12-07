@@ -63,6 +63,43 @@ export function getCurrentLessonIndex() {
 /** Mic activity flag on the status bar (diagnostics / styling hook). */
 export function setListening(on) {
   document.getElementById('status-bar')?.toggleAttribute('data-listening', !!on);
+  if (on) playListenChime();
+}
+
+// --------------------------------------------------------------- chime (ring)
+// Short two-note "ring" played by the WebAudio API when the mic starts
+// listening, so the user knows it is safe to talk (no audio file needed).
+// Created lazily; every iOS/desktop browser supports AudioContext (modern
+// Safari: webkitAudioContext fallback). Silent failure — the ring is a nicety,
+// never a hard dependency (plan §3.3 rule 4: voice is additive).
+let audioCtx = null;
+export function playListenChime() {
+  try {
+    const Ctx = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx ??= new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    // two quick sine beeps: E5 → A5, ~90 ms each
+    const notes = [
+      { f: 659.25, t: 0 },
+      { f: 880.0, t: 0.1 },
+    ];
+    for (const n of notes) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = n.f;
+      gain.gain.setValueAtTime(0.0001, t0 + n.t);
+      gain.gain.exponentialRampToValueAtTime(0.25, t0 + n.t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.t + 0.09);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t0 + n.t);
+      osc.stop(t0 + n.t + 0.1);
+    }
+  } catch (e) {
+    console.warn('[ui] chime not played:', e);
+  }
 }
 
 /** Update the play/pause button glyph (state machine drives it). */
