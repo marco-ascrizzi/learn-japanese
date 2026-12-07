@@ -44,6 +44,31 @@ const MAX_LISTEN_RETRIES = 3; // RECOVERING attempts before touch-only fallback
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Plan §3.3 rule 2 (watchdog everywhere): INTRO_TTS must not hang forever.
+ *  Real-device bug (plan §8.3.2): if speak() never fires end/error (iOS Safari
+ *  silent failure), runLoop stayed on "leggo…" forever. On timeout we give up
+ *  on the audio for that item and CONTINUE the loop (guard pause → listening),
+ *  so voice navigation keeps working without sound. */
+export const TTS_TIMEOUT_MS = 15000;
+let ttsTimeoutMs = TTS_TIMEOUT_MS;
+export function setTtsTimeoutMs(ms) {
+  ttsTimeoutMs = Math.max(0, Number(ms) || 0);
+}
+
+/** Resolves 'timeout' if `p` has not settled within the TTS timeout. */
+async function withTtsTimeout(p) {
+  if (ttsTimeoutMs <= 0) return p;
+  let timer;
+  try {
+    return await Promise.race([
+      p,
+      new Promise((r) => { timer = setTimeout(() => r('timeout'), ttsTimeoutMs); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function createStateMachine() {
   let gen = 0;             // generation token: bumping it invalidates running loops
   let state = States.IDLE;
@@ -110,10 +135,22 @@ export function createStateMachine() {
 
       tts.cancelSpeech();
       setState(States.INTRO_TTS, 'leggo…');
-      const r = await tts.speakJa(item.ja);
+      const r = await withTtsTimeout(tts.speakJa(item.ja));
       if (gen !== token) return;
-      // 'error' → skip the pause only if speech failed hard; either way continue.
-      if (r === 'canceled') return;
+      if (r === 'timeout') {
+        // Watchdog: utterance never settled (iOS silent failure, plan §8.3.2).
+        // Clear the stuck utterance and keep the loop alive — the user can
+        // still give voice commands and use the buttons.
+        console.warn('[state-machine] TTS timed out after', ttsTimeoutMs, 'ms — continuing without audio');
+        tts.cancelSpeech();
+        ui.setStatus('audio non disponibile — continuo senza voce', 'error');
+        await sleep(1500); // let the user read the hint before listening resumes
+        if (gen !== token) return;
+        // NB: do NOT `continue` here — that would re-speak the same item and
+        // time out forever. Fall through to guard pause + listening instead.
+      } else if (r === 'canceled') {
+        return; // loop cancelled elsewhere
+      }
 
       if (!(await guardPause(token))) return;
 

@@ -47,6 +47,26 @@ const listeners = new Set(); // notified after each voice re-resolution
 
 // ---------------------------------------------------------------- init / voices
 
+/**
+ * Unlock TTS inside a user-gesture handler. iOS Safari is reported to require
+ * the first speechSynthesis.speak() to run synchronously inside a tap/click;
+ * speaking an EMPTY utterance inside the gesture unlocks speech for the whole
+ * session (community workaround, reported working on iOS Safari).
+ * Sources (community, NOT primary/official — Apple documents no gesture rule):
+ *   https://stackoverflow.com/questions/67655133/when-will-speechsynthesis-speak-work-on-ios-safari
+ *   https://stackoverflow.com/questions/61658740 (fetched this session)
+ * Safe no-op if speechSynthesis is missing; the empty utterance is inaudible.
+ */
+export function warmUpSpeech() {
+  if (!synth) return;
+  try {
+    const u = new SpeechSynthesisUtterance('');
+    synth.speak(u);
+  } catch (e) {
+    console.warn('[tts] warm-up speak() threw:', e);
+  }
+}
+
 export function initTts() {
   if (!synth) {
     console.error('[tts] window.speechSynthesis not available');

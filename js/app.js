@@ -6,7 +6,7 @@
 
 import * as ui from './ui.js';
 import { loadProgress } from './lesson-store.js';
-import { initTts } from './speech/tts.js';
+import { initTts, warmUpSpeech } from './speech/tts.js';
 import { createStateMachine } from './state-machine.js';
 
 const sm = createStateMachine();
@@ -22,12 +22,12 @@ async function main() {
     }
 
     // Lesson list taps: open + run the lesson loop (state machine).
-    ui.onLessonTap((index) => sm.openLesson(index));
+    ui.onLessonTap((index) => { warmUpSpeech(); sm.openLesson(index); });
 
     // Big buttons on the lesson screen (plan §3.5).
     document.getElementById('btn-prev').addEventListener('click', () => sm.manualNav('prev'));
     document.getElementById('btn-next').addEventListener('click', () => sm.manualNav('next'));
-    document.getElementById('btn-play').addEventListener('click', () => sm.togglePlay());
+    document.getElementById('btn-play').addEventListener('click', () => { warmUpSpeech(); sm.togglePlay(); });
     document.getElementById('btn-home').addEventListener('click', () => {
       sm.fullStop();
       ui.showHome();
@@ -35,7 +35,13 @@ async function main() {
 
     // Home screen: one tap arms the mic for "inizia la lezione N"
     // (iOS needs a user gesture for the mic — plan §3.3 rule 4).
-    document.getElementById('btn-voice').addEventListener('click', () => sm.startVoiceFromHome());
+    document.getElementById('btn-voice').addEventListener('click', () => {
+      // iOS Safari reportedly requires the FIRST speak() inside a tap gesture;
+      // unlock TTS here so the async post-recognition speakJa() can play
+      // (community workaround — see tts.js warmUpSpeech, not device-verified).
+      warmUpSpeech();
+      sm.startVoiceFromHome();
+    });
 
     // If Safari is backgrounded, recognition likely stops (plan §5 test
     // script): on return, drop to IDLE with a touch hint instead of resuming.
