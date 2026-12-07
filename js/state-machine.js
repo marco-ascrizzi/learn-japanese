@@ -33,7 +33,7 @@ export const States = Object.freeze({
 
 /** Mandatory pause TTS end → recognition.start(). Tune on device: 3/4/5 s
  *  (plan §1.2 partial-workaround evidence, §5 step 3). Start at 4 s. */
-export const GUARD_PAUSE_MS = 4000;
+export const GUARD_PAUSE_MS = 2000; // tuned to 2 s on device (user, step 5)
 let guardPauseMs = GUARD_PAUSE_MS;
 /** Tune the pause on a real device (plan §5 step 3: test 3/4/5 s). */
 export function setGuardPauseMs(ms) {

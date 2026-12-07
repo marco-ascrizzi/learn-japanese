@@ -9,10 +9,11 @@
     record the ACTUAL speechSynthesis.getVoices() output on the real iPhone
     before finalizing the audio strategy (iOS 18 ja-JP voice reports exist).
 
-    How to use on the iPhone:
-      1. Serve this folder over HTTPS from the user's self-hosted server
-         (same server as the app; see plan §3.1).
-      2. Open  <https://your-server>/tools/device-voice-probe.html  in Safari.
+    How to use on the iPhone (updated — see plan.md §8.8):
+      1. The site is on GitHub Pages (HTTPS), so the probe is served from
+         the same place as the app — no separate server needed.
+      2. Open  https://<user>.github.io/learn-japanese/tools/device-voice-probe.html
+         in Safari.
       3. Tap the buttons, then copy the JSON block that appears (Share → or
          long-press) and save it back into the repo, e.g. as
          logs/iphone-voices.json.
