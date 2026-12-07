@@ -39,6 +39,14 @@ export const LISTEN_TIMEOUT_MS = 8000; // plan §3.3: no event within TIMEOUT �
 
 let session = null; // current active session { rec, handlers, watchdog, restarted, closed }
 
+// Stray-event guard (real-device bug, 2026-12, plan §8): on iOS Safari an
+// aborted SpeechRecognition can deliver a late 'end'/'error' AFTER we already
+// replaced it with a new session (home mic → voice command → lesson loop).
+// A handler attached to the OLD instance must not touch the NEW session.
+// Fix: every handler checks that its session is still the current one.
+// [Hypothesis for the real-device bug — see plan §8: NOT reproduced with the
+// mocks in the container; to be confirmed on the iPhone after this fix.]
+
 /** True when the browser exposes a SpeechRecognition constructor. */
 export function isRecognitionAvailable() {
   return typeof window !== 'undefined' &&
@@ -71,6 +79,11 @@ export function startRecognition(handlers = {}, options = {}) {
   if (guardMs === 0) begin(handlers, false);
 }
 
+/** True when `s` is still the current session and not closed. */
+function isCurrent(s) {
+  return session === s && !s.closed;
+}
+
 function begin(handlers, isRestart) {
   const s = session;
   if (!s || s.closed) return;
@@ -83,37 +96,43 @@ function begin(handlers, isRestart) {
   // maxAlternatives left at default (1).
 
   const armWatchdog = () => {
+    if (!isCurrent(s)) return;
     clearTimeout(s.watchdog);
     s.watchdog = setTimeout(() => onSilence(isRestart), s.timeoutMs);
   };
   // Any event (even a silent one) counts as life: the failure mode of bug
   // 321436 is *no* event, so the watchdog arms only while nothing fires.
-  const alive = () => { if (!s.closed) armWatchdog(); };
+  const alive = () => { if (isCurrent(s)) armWatchdog(); };
+  // Stray-event guard: a late event from THIS instance after it was aborted/
+  // replaced must not touch a newer session (real-device bug, plan §8).
+  const mine = () => isCurrent(s);
 
-  rec.onstart = () => { alive(); handlers.onStart?.(); };
+  rec.onstart = () => { if (mine()) { alive(); handlers.onStart?.(); } };
   rec.onspeechstart = alive;
   rec.onsoundstart = alive;
   rec.onresult = (event) => {
+    if (!mine()) return;
     alive();
     for (let i = 0; i < event.results.length; i++) {
       const alt = event.results[i][0]; // SpeechRecognitionAlternative (MDN result_event)
       if (event.results[i].isFinal) {
-        endSession();                 // final result ends the turn
+        endSession(s);                // final result ends the turn
         handlers.onResult?.(alt.transcript);
         return;
       }
       handlers.onInterim?.(alt.transcript);
     }
   };
-  rec.onnomatch = () => { alive(); endSession(); handlers.onNomatch?.(); };
+  rec.onnomatch = () => { if (!mine()) return; alive(); endSession(s); handlers.onNomatch?.(); };
   rec.onerror = (event) => {
+    if (!mine()) return;
     // 'aborted' is our own abort() — not an engine failure.
     if (event.error === 'aborted' && s.closed) return;
     alive();
-    endSession();
+    endSession(s);
     handlers.onError?.(event.error);
   };
-  rec.onend = () => { if (!s.closed) { endSession(); handlers.onEnd?.(); } };
+  rec.onend = () => { if (mine()) { endSession(s); handlers.onEnd?.(); } };
 
   armWatchdog(); // also covers the case where start() itself produces no event
   try {
@@ -121,8 +140,10 @@ function begin(handlers, isRestart) {
   } catch (e) {
     // start() on an already-started instance throws — with a fresh instance
     // per turn this should not happen; report it as an engine error anyway.
-    endSession();
-    handlers.onError?.(String(e?.name ?? e));
+    if (mine()) {
+      endSession(s);
+      handlers.onError?.(String(e?.name ?? e));
+    }
   }
 }
 
@@ -130,6 +151,7 @@ function begin(handlers, isRestart) {
 function onSilence(wasRestart) {
   const s = session;
   if (!s || s.closed) return;
+  // [keep existing behaviour]
   console.warn('[recognition] watchdog: no event within', s.timeoutMs, 'ms — abort+restart');
   // Mark closed BEFORE abort(): abort() may synchronously fire 'end' on some
   // engines, and that must not tear down the restart path.
@@ -146,11 +168,12 @@ function onSilence(wasRestart) {
   }
 }
 
-function endSession() {
-  const s = session;
+/** Detach a session. `s` may be null; only clears the global slot if `s` is current. */
+function endSession(s) {
   if (!s) return;
+  s.closed = true; // stops alive()/mine() from re-arming via stray events
   clearTimeout(s.watchdog);
-  session = null;
+  if (session === s) session = null;
 }
 
 /**
@@ -163,7 +186,10 @@ export function stopRecognition() {
   return new Promise((resolve) => {
     const s = session;
     if (!s) { resolve('none'); return; }
-    endSession(); // detach our handlers first; the turn is over either way
+    // Detach the turn handlers first; the turn is over either way. The local
+    // finish() below is the ONLY callback on this instance afterwards, so a
+    // stray 'end' from the old engine cannot affect any newer session.
+    endSession(s);
     let done = false;
     let fw = null;
     const finish = (r) => { if (!done) { done = true; clearTimeout(fw); resolve(r); } };
