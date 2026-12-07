@@ -1,0 +1,5 @@
+# Scratch files and test logs: API dumps and smoke-test output, not site content.
+scratch/
+logs/
+plan.md
+material-research.md

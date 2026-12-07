@@ -1,0 +1,120 @@
+/* Phase 1 dark, high-contrast theme for car use (plan.md §3.5). */
+:root {
+  --bg: #101014;
+  --fg: #f5f5f0;
+  --muted: #a8a8b0;
+  --accent: #ffcc33;
+  --ok: #33cc66;
+  --warn: #ff6644;
+  --card: #1c1c24;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif;
+  font-size: 18px;
+}
+
+.hidden { display: none !important; }
+
+/* Status line: color + icon + text (dual-coded, §3.5) */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.8em 1em;
+  border-bottom: 1px solid #2a2a33;
+  color: var(--muted);
+}
+.status-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+}
+.status-dot.listening { background: var(--ok); }
+.status-dot.error { background: var(--warn); }
+
+.screen { padding: 1em; max-width: 720px; margin: 0 auto; }
+
+h1 { font-size: 1.4em; }
+
+.lesson-list { list-style: none; padding: 0; }
+.lesson-list li { margin: 0.6em 0; }
+.lesson-list button {
+  width: 100%;
+  min-height: 80px; /* large touch target, §3.5 */
+  font-size: 1.2em;
+  text-align: left;
+  padding: 0.6em 1em;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid #2a2a33;
+  border-radius: 12px;
+}
+
+.hint { color: var(--muted); font-size: 0.9em; }
+
+/* Fallback banner: no ja-* voice on device (plan §2.3) */
+.banner {
+  background: var(--warn);
+  color: #101014;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.5em 1em;
+}
+
+.lesson-title { color: var(--accent); margin-bottom: 0.2em; }
+.instruction { color: var(--muted); margin-top: 0; }
+
+.lesson-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 1.2em;
+  text-align: center;
+  margin: 1em 0;
+}
+.ja { font-size: 2.2em; margin: 0.2em 0; }
+.romaji { font-size: 1.3em; color: var(--muted); margin: 0.2em 0; }
+.it { font-size: 1.2em; margin: 0.4em 0 0; }
+
+.big-buttons {
+  display: flex;
+  gap: 0.8em;
+  justify-content: center;
+  margin: 1em 0;
+}
+.big-btn {
+  min-width: 96px;
+  min-height: 96px; /* ~80px+ targets per §3.5 */
+  font-size: 2em;
+  border-radius: 16px;
+  border: 1px solid #2a2a33;
+  background: var(--card);
+  color: var(--fg);
+}
+
+.lesson-meta { color: var(--muted); font-size: 0.9em; text-align: center; }
+
+#btn-voice { display: block; margin: 1em auto; }
+.footer-inline { text-align: center; }
+
+.footer { text-align: center; padding: 1.5em 1em; }
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  text-decoration: underline;
+  font-size: 0.95em;
+  min-height: 44px;
+  padding: 0.5em 1em;
+}
+
+#about-text { line-height: 1.5; font-size: 0.95em; color: var(--muted); }
+#about-text a { color: var(--accent); }

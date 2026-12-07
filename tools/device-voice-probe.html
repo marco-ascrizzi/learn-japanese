@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Probe voci — iPhone (plan §5 step 2)</title>
+  <!--
+    Scratch tool, not part of the app. Purpose (plan.md §5 step 2):
+    record the ACTUAL speechSynthesis.getVoices() output on the real iPhone
+    before finalizing the audio strategy (iOS 18 ja-JP voice reports exist).
+
+    How to use on the iPhone:
+      1. Serve this folder over HTTPS from the user's self-hosted server
+         (same server as the app; see plan §3.1).
+      2. Open  <https://your-server>/tools/device-voice-probe.html  in Safari.
+      3. Tap the buttons, then copy the JSON block that appears (Share → or
+         long-press) and save it back into the repo, e.g. as
+         logs/iphone-voices.json.
+
+    Note: the "copia" button writes to the clipboard (navigator.clipboard),
+    which requires a secure context; the page prints the JSON anyway.
+  -->
+  <style>
+    body { font-family: system-ui, sans-serif; background: #101014; color: #f5f5f0; margin: 1em; }
+    button { font-size: 1.2em; min-height: 60px; min-width: 140px; margin: 0.4em; border-radius: 12px; }
+    pre { white-space: pre-wrap; word-break: break-all; background: #1c1c24; padding: 1em; border-radius: 12px; }
+    .ok { color: #33cc66; } .bad { color: #ff6644; }
+  </style>
+</head>
+<body>
+  <h1>Probe voci (iPhone)</h1>
+  <p id="summary"></p>
+  <p>
+    <button id="btn-ja" type="button">Prova voce giapponese</button>
+    <button id="btn-it" type="button">Prova voce italiana</button>
+    <button id="btn-copy" type="button">Copia JSON</button>
+  </p>
+  <pre id="out">attesa…</pre>
+
+  <script>
+    const out = document.getElementById('out');
+    const summary = document.getElementById('summary');
+    const synth = window.speechSynthesis;
+    let dump = { userAgent: navigator.userAgent, initialVoices: [], finalVoices: [] };
+
+    function fmt(v) {
+      return { name: v.name, lang: v.lang, default: v.default, localService: v.localService };
+    }
+    function render() {
+      const voices = synth ? synth.getVoices() : [];
+      const ja = voices.filter((v) => v.lang.startsWith('ja'));
+      const it = voices.filter((v) => v.lang.startsWith('it'));
+      summary.innerHTML =
+        'Totale voci: <b>' + voices.length + '</b> · ' +
+        'ja-*: <b class="' + (ja.length ? 'ok' : 'bad') + '">' + ja.length + '</b> · ' +
+        'it-*: <b class="' + (it.length ? 'ok' : 'bad') + '">' + it.length + '</b>';
+      out.textContent = JSON.stringify({
+        ...dump,
+        jaVoices: ja.map(fmt),
+        itVoices: it.map(fmt),
+        allVoices: voices.map(fmt),
+      }, null, 2);
+      console.log('[probe] getVoices():', voices.map((v) => v.name + ' | ' + v.lang + ' | default=' + v.default));
+    }
+
+    dump.initialVoices = synth ? synth.getVoices().map(fmt) : [];
+    render();
+    if (synth) synth.addEventListener('voiceschanged', () => {
+      dump.finalVoices = synth.getVoices().map(fmt);
+      render();
+    });
+
+    function trySpeak(langTag, text, preferJa) {
+      if (!synth) { out.textContent = 'speechSynthesis non disponibile'; return; }
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = synth.getVoices();
+      const v = preferJa
+        ? (voices.find((x) => x.lang === 'ja-JP') ?? voices.find((x) => x.lang.startsWith('ja')))
+        : (voices.find((x) => x.lang === 'it-IT') ?? voices.find((x) => x.lang.startsWith('it')));
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : langTag;
+      u.onend = () => { summary.textContent += ' · fine utterance'; };
+      u.onerror = (e) => { summary.textContent += ' · errore: ' + e.error; };
+      synth.cancel();
+      synth.speak(u);
+    }
+
+    document.getElementById('btn-ja').addEventListener('click', () =>
+      trySpeak('ja-JP', 'おはようございます', true));
+    document.getElementById('btn-it').addEventListener('click', () =>
+      trySpeak('it-IT', 'Buongiorno, questa è una prova.', false));
+    document.getElementById('btn-copy').addEventListener('click', async () => {
+      const json = out.textContent;
+      try {
+        await navigator.clipboard.writeText(json);
+        summary.textContent = 'JSON copiato negli appunti';
+      } catch (e) {
+        summary.textContent = 'Copia non riuscita — seleziona il testo qui sotto';
+      }
+    });
+  </script>
+</body>
+</html>

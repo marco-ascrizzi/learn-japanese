@@ -1,0 +1,137 @@
+{
+  "id": "01-saluti",
+  "title_it": "Saluti",
+  "prompt_it": "Ascolta e ripeti ad alta voce. Poi passa all'elemento successivo.",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione per frase nel campo source di ogni elemento. Vocabolario: japaneseness.com, set N5 «Greetings and set phrases», CC BY-SA 4.0 (il share-alike si applica a questo file derivato). Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
+  "items": [
+    {
+      "ja": "おはようございます。",
+      "romaji": "ohayō gozaimasu.",
+      "it": "Buongiorno!",
+      "expected_ja": "おはようございます",
+      "expected_romaji": "ohayō gozaimasu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 335372,
+        "owner": "Aurix",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/335372",
+        "translation_id": 411945
+      }
+    },
+    {
+      "ja": "こんにちは！",
+      "romaji": "konnichiwa!",
+      "it": "Ciao!",
+      "expected_ja": "こんにちは",
+      "expected_romaji": "konnichiwa",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 3480287,
+        "owner": "arnab",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/3480287",
+        "translation_id": 607364
+      }
+    },
+    {
+      "ja": "はじめまして。",
+      "romaji": "hajimemashite.",
+      "it": "Piacere di conoscerti.",
+      "expected_ja": "はじめまして",
+      "expected_romaji": "hajimemashite",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 9699149,
+        "owner": "Sim5634",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/9699149",
+        "translation_id": 967837
+      }
+    },
+    {
+      "ja": "本当にありがとう！",
+      "romaji": "hontō ni arigatō!",
+      "it": "Grazie mille!",
+      "expected_ja": "本当にありがとう",
+      "expected_romaji": "hontō ni arigatō",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 873964,
+        "owner": "thyc244",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/873964",
+        "translation_id": 382975
+      }
+    },
+    {
+      "ja": "どういたしまして。",
+      "romaji": "dō itashimashite.",
+      "it": "Prego.",
+      "expected_ja": "どういたしまして",
+      "expected_romaji": "dō itashimashite",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 408295,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/408295",
+        "translation_id": 397487
+      }
+    },
+    {
+      "ja": "本当にごめんなさい。",
+      "romaji": "hontō ni gomen nasai.",
+      "it": "Mi dispiace tanto.",
+      "expected_ja": "本当にごめんなさい",
+      "expected_romaji": "hontō ni gomen nasai",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 3621720,
+        "owner": "arnab",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/3621720",
+        "translation_id": 1272937
+      }
+    },
+    {
+      "ja": "さようなら",
+      "romaji": "sayōnara",
+      "it": "Arrivederci",
+      "expected_ja": "さようなら",
+      "expected_romaji": "sayōnara",
+      "source": {
+        "source": "japaneseness",
+        "set": "V1 Greetings and set phrases",
+        "url": "https://japaneseness.com/worksheets/vocab_n5/greetings/",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "gloss_en": "goodbye",
+        "gloss_note": "glossa inglese originale tradotta in italiano da noi"
+      }
+    },
+    {
+      "ja": "おやすみなさい",
+      "romaji": "oyasuminasai",
+      "it": "Buonanotte",
+      "expected_ja": "おやすみなさい",
+      "expected_romaji": "oyasuminasai",
+      "source": {
+        "source": "japaneseness",
+        "set": "V1 Greetings and set phrases",
+        "url": "https://japaneseness.com/worksheets/vocab_n5/greetings/",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "gloss_en": "good night",
+        "gloss_note": "glossa inglese originale tradotta in italiano da noi"
+      }
+    }
+  ]
+}
