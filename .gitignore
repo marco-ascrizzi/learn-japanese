@@ -3,3 +3,8 @@ scratch/
 logs/
 plan.md
 material-research.md
+
+# Node / wrangler (proxy di valutazione, fase 2)
+node_modules/
+.wrangler/
+.dev.vars

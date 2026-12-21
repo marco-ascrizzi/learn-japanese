@@ -1,0 +1,9 @@
+{
+	// Configuration wrangler per Cloudflare Workers (site + futuro proxy /assess).
+	// Opzioni verificate su: https://developers.cloudflare.com/workers/wrangler/configuration/ (aperta 2026-12-15)
+	"name": "learn-japanese",
+	"compatibility_date": "2026-12-15",
+	"assets": {
+		"directory": "./site"
+	}
+}
