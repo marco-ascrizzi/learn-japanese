@@ -1,7 +1,10 @@
 // state-machine.js — the lesson loop:
 //
-//   speak Italian, then Japanese → (pronunciation turn: record → grade or play back)
-//   → guard pause → listen for a command → repeat
+//   speak Italian, then Japanese → guard pause → listen for a command → repeat
+//
+// With «Pronuncia» on, a pronunciation turn follows the phrase: record (commands
+// are heard too) → check. Good: next phrase. Otherwise: record again, until it is
+// good or the user says a command. Without the check: play back, then listen.
 //
 // Rules, learned on the real iPhone (archived.md §3.3, §8):
 // 1. One audio actor at a time: the mic is released before speaking, and a
@@ -24,6 +27,7 @@ export const timing = { guard: 2000, tts: 15000, relisten: 300, notice: 1200, tr
 
 const MAX_SILENCES = 4;
 const DENIED = new Set(['not-allowed', 'service-not-allowed']);
+const SILENT_TEXT = 'non ti sento più: tocca il sole per riprendere';
 const DENIED_TEXT = 'microfono bloccato: controlla il permesso in Safari e che Dettatura sia attiva';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -94,15 +98,26 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
     const live = () => gen === token;
     let silences = 0;
     let speak = true;
+    let again = false; // record once more without reading the phrase again
 
     while (live()) {
       await rec.stopRecognition();
       if (!live()) return;
 
-      if (speak) {
-        const { ok, cmd } = await present(token);
+      if (speak || again) {
+        const { ok = true, cmd, next } = again ? await practiceTurn(ui.getCurrentItem(), token) : await present(token);
         if (!live()) return;
+        again = false;
         if (cmd) { silences = 0; speak = await dispatch(cmd); continue; }
+        if (next === 'good') { silences = 0; speak = await dispatch({ intent: 'next' }); continue; }
+        if (next === 'again') { silences = 0; again = true; speak = false; continue; }
+        if (next === 'silence') {
+          silences += 1;
+          if (silences >= MAX_SILENCES) { idle(SILENT_TEXT); return; }
+          speak = silences % 2 === 0;
+          again = !speak;
+          continue;
+        }
         if (!rec.isRecognitionAvailable()) {
           idle('comandi vocali non disponibili qui: usa i pulsanti');
           return;
@@ -123,7 +138,7 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       if (heard.kind === 'dead') { idle('il microfono non risponde: usa i pulsanti', 'error'); return; }
       if (heard.kind === 'silence') {
         silences += 1;
-        if (silences >= MAX_SILENCES) { idle('non ti sento più: tocca il sole per riprendere'); return; }
+        if (silences >= MAX_SILENCES) { idle(SILENT_TEXT); return; }
         speak = silences % 2 === 0; // read the phrase again every second silence
         continue;
       }
@@ -144,7 +159,7 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
   }
 
   /** Speak the translation and the phrase (or the end-of-lesson message).
-   *  → { ok: was it audible, cmd: command said during the pronunciation turn } */
+   *  → { ok: was it audible, and what practiceTurn() returned, if it ran } */
   async function present(token) {
     if (ui.isFinished()) {
       setState('SPEAKING', 'lezione finita', 'speaking');
@@ -161,7 +176,7 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
     const ok = (await say(tts.speakJa(item.ja, item.romaji))) === 'end';
     if (gen !== token) return { ok };
     if (!ok) ui.setStatus('audio non disponibile', 'error');
-    return { ok, cmd: ui.isPractice() ? await practiceTurn(item, token) : null };
+    return { ok, ...(ui.isPractice() ? await practiceTurn(item, token) : {}) };
   }
 
   /** Listen for a command while recording. The probe on the target iPhone showed
@@ -187,14 +202,15 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
     return () => Promise.race([done, sleep(timing.transcript).then(() => heard(interim))]);
   }
 
-  /** Record the user's repetition, then grade it or play it back.
-   *  Resolves with a command if the user said one instead, else null. */
+  /** Record the user's repetition, then check it or play it back.
+   *  → { cmd } if the user said a command instead, { next: 'good' | 'again' |
+   *  'silence' }, or {} when the usual listening turn should follow. */
   async function practiceTurn(item, token) {
     const live = () => gen === token;
-    if (!isRecorderAvailable()) { ui.setStatus('registrazione non disponibile', 'error'); return null; }
+    if (!isRecorderAvailable()) { ui.setStatus('registrazione non disponibile', 'error'); return {}; }
     setState('GUARD', 'un attimo…');
     await sleep(timing.guard); // recognition needs the pause after speech
-    if (!live()) return null;
+    if (!live()) return {};
     const abort = (recording = new AbortController());
     let take;
     let command = async () => null;
@@ -211,24 +227,24 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       });
     } catch (err) {
       if (live()) { ui.setStatus(err?.name === 'NotAllowedError' ? DENIED_TEXT : 'registrazione non riuscita', 'error'); await sleep(timing.notice); }
-      return null;
+      return {};
     }
-    if (!live()) return null;
+    if (!live()) return {};
     const cmd = await command();
-    if (!live()) return null;
+    if (!live()) return {};
     await rec.stopRecognition();
-    if (!live()) return null;
-    if (cmd) return cmd;
+    if (!live()) return {};
+    if (cmd) return { cmd };
     if (take.reason !== 'speech-end' && take.reason !== 'max') {
       ui.setStatus('non ti ho sentito');
       await sleep(timing.notice);
-      return null;
+      return { next: 'silence' };
     }
 
     const playBack = async () => {
       setState('SPEAKING', 'riascoltati', 'speaking');
       await playSamples(take.samples, TARGET_RATE);
-      return null;
+      return {};
     };
     if (!isGradingEnabled()) return playBack();
 
@@ -237,15 +253,20 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
     try {
       result = await assess(encodeWav(take.samples), item.words);
     } catch (err) {
-      if (!live()) return null;
+      if (!live()) return {};
       ui.setStatus(`controllo non riuscito: ${err.message}`, 'error');
       await sleep(timing.notice);
-      return live() ? playBack() : null;
+      return live() ? playBack() : {};
     }
-    if (!live()) return null;
+    if (!live()) return {};
+    if (!result.heard) { // only noise
+      ui.setStatus('non ho sentito parole');
+      await sleep(timing.notice);
+      return { next: 'silence' };
+    }
     ui.showFeedback(result);
     const v = verdict(result);
-    setState('SPEAKING', result.heard ? `ho sentito: ${result.heard}` : 'non ho sentito parole', 'speaking');
+    setState('SPEAKING', `ho sentito: ${result.heard}`, 'speaking');
     await say(tts.speakIt(`${VERDICT_IT[v]}.`));
     // Say again, in Japanese, the two weakest words; if all was wrong, the phrase.
     const weak = result.words.filter((w) => grade(w.score) !== 'good').sort((a, b) => a.score - b.score);
@@ -254,7 +275,7 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       if (live()) await say(tts.speakIt('Attenzione a:'));
       for (const w of weak.slice(0, 2)) if (live()) await say(tts.speakJa(w.word));
     }
-    return null;
+    return { next: v === 'good' ? 'good' : 'again' };
   }
 
   /** Apply a command. Returns whether the loop should speak the phrase again:
@@ -328,10 +349,11 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       await dispatch({ intent });
       if (gen !== token) return; // dispatch already started something else
       if (looping) { run(); return; }
-      let { cmd } = await present(token);
-      while (cmd && gen === token) {
-        await dispatch(cmd);
-        if (gen === token) ({ cmd } = await present(token));
+      let { cmd, next } = await present(token);
+      while (gen === token && (cmd || next === 'again')) {
+        if (cmd) await dispatch(cmd);
+        if (gen !== token) return;
+        ({ cmd, next } = cmd ? await present(token) : await practiceTurn(ui.getCurrentItem(), token));
       }
       if (gen === token) idle();
     },

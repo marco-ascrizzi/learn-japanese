@@ -146,7 +146,12 @@ const scenarios = {
     const sec = (wav.length - 44) / 32000;
     check('Whisper got 16 kHz WAV with the voice', wav.length > 44 && wav.readUInt32LE(24) === 16000 && sec > 1.5 && sec < 6, sec);
     check('weak word is spoken again', await p.until(() => spoken.includes('どこ')), await p.evaluate(() => spoken));
-    check('then listens for commands', await p.listening());
+// The fake microphone is one file played once: reopen it for the second attempt.
+    check('after «Quasi» records again', await p.until(() => document.querySelector('#status-text').textContent === 'ora ripeti tu'), await p.status());
+    check('without reading the phrase again', (await p.evaluate(() => spoken.filter((s) => s === '駅はどこですか。').length)) === 2, await p.evaluate(() => spoken));
+    check('second attempt is good: moves on by itself', await p.until(() => document.querySelector('#lesson-count').textContent === '2 di 9'), await p.status());
+    check('says so', (await p.evaluate(() => spoken)).includes('Capito bene.'));
+    check('and reads the next phrase', await p.until(() => spoken.includes('バス停はどこにありますか。')));
     check('no page errors', !p.errors.length, p.errors);
   },
   async playback() {
@@ -154,6 +159,19 @@ const scenarios = {
     await p.click('.lesson >> nth=0');
     check('without the access code plays the voice back', await p.until(() => document.querySelector('#status-text').textContent === 'riascoltati'), await p.status());
     check('then listens for commands', await p.listening());
+    check('no page errors', !p.errors.length, p.errors);
+  },
+  async silenceWhileRecording() {
+    const p = await open({ storage: { practice: true } });
+    await p.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
+      window.seen = []; new MutationObserver(() => seen.push(document.querySelector('#status-text').textContent))
+        .observe(document.querySelector('#status-text'), { childList: true });
+    });
+    await p.click('.lesson >> nth=0');
+    check('silence is noticed', await p.until(() => seen.includes('non ti ho sentito')), await p.evaluate(() => seen));
+    check('then it records again', await p.until(() => seen.filter((s) => s === 'ora ripeti tu').length === 2), await p.evaluate(() => seen));
+    check('instead of taking the phrase for a command', !(await p.evaluate(() => seen)).includes('ti ascolto'));
     check('no page errors', !p.errors.length, p.errors);
   },
   async commandWhileRecording() {
