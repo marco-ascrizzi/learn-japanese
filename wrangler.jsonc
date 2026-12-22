@@ -1,9 +1,11 @@
 {
-	// Configuration wrangler per Cloudflare Workers (site + futuro proxy /assess).
-	// Opzioni verificate su: https://developers.cloudflare.com/workers/wrangler/configuration/ (aperta 2026-12-15)
+	// Cloudflare Worker: static site + /assess (pronunciation grading proxy).
+	// https://developers.cloudflare.com/workers/wrangler/configuration/
 	"name": "learn-japanese",
+	"main": "worker/index.js",
 	"compatibility_date": "2026-12-15",
 	"assets": {
-		"directory": "./site"
+		"directory": "./site",
+		"run_worker_first": ["/assess"]
 	}
 }

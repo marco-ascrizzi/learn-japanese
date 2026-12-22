@@ -1,185 +1,185 @@
-// ui.js — rendering of lesson card, status line, big buttons (plan.md §3.2/§3.5).
-//
-// Phase 1 scope (checklist step 1): renders the lesson list and the lesson card
-// from static JSON. The big buttons and voice commands are wired in step 4
-// (plan.md §5) — here they exist but are inert placeholders.
+// ui.js — everything that touches the page: screens, lesson card, status, feedback.
 
-import { loadLessons, saveProgress } from './lesson-store.js';
+import { loadLessons, loadState, saveState } from './lesson-store.js';
+import { grade } from './speech/grading.js';
+
+const $ = (id) => document.getElementById(id);
+const KANJI = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 
 let lessons = [];
-let currentLesson = null;
-let currentItem = 0;
-let lessonTapHandler = null; // set by app.js → state machine
+let state = loadState();
+let lesson = null;
+let item = 0; // equal to lesson.items.length when the lesson is finished
+let lessonTap = () => {};
+
+/** Create an element: el('p', { className }, 'text', child, …) */
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+const ja = (tag, className, text) => el(tag, { className, lang: 'ja' }, text);
 
 export async function init() {
   lessons = await loadLessons();
-  renderLessonList();
   renderAbout();
-  showScreen('home');
+  renderToggles();
+  showHome();
 }
 
-function showScreen(name) {
-  for (const s of document.querySelectorAll('.screen')) s.classList.add('hidden');
-  document.getElementById(`screen-${name}`).classList.remove('hidden');
-}
+export const onLessonTap = (fn) => { lessonTap = fn; };
 
-export function setStatus(text, kind = 'idle') {
-  document.getElementById('status-text').textContent = text;
-  const dot = document.getElementById('status-dot');
-  dot.className = 'status-dot' + (kind === 'listening' ? ' listening' : kind === 'error' ? ' error' : '');
-}
+// ------------------------------------------------------------------ screens
 
-function renderLessonList() {
-  const ul = document.getElementById('lesson-list');
-  ul.textContent = '';
-  lessons.forEach((lesson, i) => {
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = `${i + 1}. ${lesson.title_it} (${lesson.items.length} frasi)`;
-    btn.addEventListener('click', () => {
-      if (lessonTapHandler) lessonTapHandler(i);
-      else openLesson(i);
-    });
-    li.appendChild(btn);
-    ul.appendChild(li);
-  });
-}
-
-/** How many lessons are loaded (for voice "inizia la lezione N"). */
-export function getLessonCount() {
-  return lessons.length;
+function show(name) {
+  document.body.dataset.screen = name;
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== `screen-${name}`;
+  $('btn-back').hidden = name === 'home';
+  scrollTo(0, 0);
 }
 
 export function showHome() {
-  showScreen('home');
+  lesson = null;
+  renderHome();
+  show('home');
 }
 
-/** Index of the open lesson in the loaded list, or null on the home screen. */
-export function getCurrentLessonIndex() {
-  return currentLesson ? lessons.indexOf(currentLesson) : null;
-}
+export const showAbout = () => show('about');
 
-/** Mic activity flag on the status bar (diagnostics / styling hook). */
-export function setListening(on) {
-  document.getElementById('status-bar')?.toggleAttribute('data-listening', !!on);
-  if (on) playListenChime();
-}
+function renderHome() {
+  $('lesson-list').replaceChildren(...lessons.map((l, i) => {
+    const seen = Math.min(state.seen[l.id] ?? 0, l.items.length);
+    const done = seen === l.items.length;
+    const bar = el('span', { className: 'bar' });
+    bar.style.setProperty('--done', seen / l.items.length);
+    const btn = el('button', { type: 'button', className: 'lesson' },
+      ja('span', 'num', KANJI[i] ?? String(i + 1)),
+      el('span', { className: 'names' },
+        el('span', { className: 'name' }, l.title_it),
+        ja('span', 'name-ja', l.title_ja ?? '')),
+      el('span', { className: 'count' }, done ? 'fatta' : `${seen}/${l.items.length}`),
+      bar);
+    btn.setAttribute('aria-label',
+      `Lezione ${i + 1}: ${l.title_it}, ${done ? 'completata' : `${seen} frasi su ${l.items.length}`}`);
+    btn.addEventListener('click', () => lessonTap(i, 0));
+    return el('li', {}, btn);
+  }));
 
-// --------------------------------------------------------------- chime (ring)
-// Short two-note "ring" played by the WebAudio API when the mic starts
-// listening, so the user knows it is safe to talk (no audio file needed).
-// Created lazily; every iOS/desktop browser supports AudioContext (modern
-// Safari: webkitAudioContext fallback). Silent failure — the ring is a nicety,
-// never a hard dependency (plan §3.3 rule 4: voice is additive).
-let audioCtx = null;
-export function playListenChime() {
-  try {
-    const Ctx = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-    if (!Ctx) return;
-    audioCtx ??= new Ctx();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const t0 = audioCtx.currentTime;
-    // two quick sine beeps: E5 → A5, ~90 ms each
-    const notes = [
-      { f: 659.25, t: 0 },
-      { f: 880.0, t: 0.1 },
-    ];
-    for (const n of notes) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = n.f;
-      gain.gain.setValueAtTime(0.0001, t0 + n.t);
-      gain.gain.exponentialRampToValueAtTime(0.25, t0 + n.t + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.t + 0.09);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t0 + n.t);
-      osc.stop(t0 + n.t + 0.1);
-    }
-  } catch (e) {
-    console.warn('[ui] chime not played:', e);
+  const resume = getResumePoint();
+  $('btn-resume').hidden = !resume;
+  if (resume) {
+    const l = lessons[resume.index];
+    $('btn-resume').replaceChildren(
+      el('span', { className: 'resume-label' }, `Riprendi ${l.title_it}, frase ${resume.item + 1}`),
+      ja('span', 'resume-ja', l.items[resume.item].ja));
+    $('btn-resume').onclick = () => lessonTap(resume.index, resume.item);
   }
 }
 
-/** Update the play/pause button glyph (state machine drives it). */
+/** Where the last unfinished lesson was left, or null. */
+export function getResumePoint() {
+  const index = lessons.findIndex((l) => l.id === state.last?.lessonId);
+  const at = state.last?.item ?? 0;
+  return index >= 0 && at > 0 && at < lessons[index].items.length ? { index, item: at } : null;
+}
+
+// ------------------------------------------------------------------- lesson
+
+export const getLessonCount = () => lessons.length;
+export const getLessonIndex = () => Math.max(0, lessons.indexOf(lesson));
+export const hasNextLesson = () => getLessonIndex() + 1 < lessons.length;
+export const isFinished = () => !!lesson && item >= lesson.items.length;
+export const getCurrentItem = () => lesson?.items[item] ?? null;
+
+export function openLesson(index, at = 0) {
+  lesson = lessons[index];
+  $('lesson-title').textContent = lesson.title_it;
+  $('steps').replaceChildren(...lesson.items.map(() => el('li')));
+  show('lesson');
+  goTo(at);
+}
+
+export const nextItem = () => goTo(item + 1);
+export const prevItem = () => goTo(Math.max(0, item - 1));
+
+function goTo(at) {
+  item = Math.min(at, lesson.items.length);
+  const reached = isFinished() ? item : item + 1;
+  state = saveState({
+    last: { lessonId: lesson.id, item },
+    seen: { ...state.seen, [lesson.id]: Math.max(state.seen[lesson.id] ?? 0, reached) },
+  });
+  clearFeedback();
+  [...$('steps').children].forEach((li, i) => {
+    li.className = i < item ? 'past' : i === item ? 'now' : '';
+  });
+  $('card').hidden = isFinished();
+  $('done').hidden = !isFinished();
+  if (isFinished()) {
+    $('lesson-count').textContent = 'finita';
+    $('btn-next-lesson').hidden = !hasNextLesson();
+    if (hasNextLesson()) $('btn-next-lesson').textContent = `Vai a ${lessons[getLessonIndex() + 1].title_it}`;
+    return;
+  }
+  const it = getCurrentItem();
+  $('lesson-count').textContent = `${item + 1} di ${lesson.items.length}`;
+  $('item-ja').textContent = it.ja;
+  $('item-ja').dataset.size = it.ja.length > 12 ? 'long' : it.ja.length > 7 ? 'medium' : 'short';
+  $('item-romaji').textContent = it.romaji ?? '';
+  $('item-it').textContent = it.it;
+}
+
+// ------------------------------------------------------- status and settings
+
+/** kind: 'idle' | 'speaking' | 'listening' | 'error' — also drives the sun. */
+export function setStatus(text, kind = 'idle') {
+  $('status-text').textContent = text;
+  document.body.dataset.phase = kind;
+}
+
 export function setPlaying(playing) {
-  document.getElementById('btn-play').textContent = playing ? '⏸' : '▶';
+  document.body.toggleAttribute('data-playing', playing);
+  $('btn-play').setAttribute('aria-label', playing ? 'Pausa' : 'Avvia');
 }
 
-/** Register the handler for lesson-list taps (app.js wires the state machine). */
-export function onLessonTap(fn) {
-  lessonTapHandler = fn;
+export const isSlow = () => state.slow;
+export const isPractice = () => state.practice;
+export function setSlow(slow) { state = saveState({ slow }); renderToggles(); }
+export function setPractice(practice) { state = saveState({ practice }); renderToggles(); }
+
+function renderToggles() {
+  $('btn-slow').setAttribute('aria-pressed', state.slow);
+  $('btn-practice').setAttribute('aria-pressed', state.practice);
 }
 
-export function openLesson(index) {
-  currentLesson = lessons[index];
-  currentItem = 0;
-  document.getElementById('lesson-title').textContent = currentLesson.title_it;
-  document.getElementById('lesson-instruction').textContent = currentLesson.prompt_it;
-  renderItem();
-  showScreen('lesson');
-  saveProgress(currentLesson.id, 0);
+// ----------------------------------------------------------------- feedback
+
+export function clearFeedback() {
+  $('feedback').hidden = true;
 }
 
-function renderItem() {
-  const item = currentLesson.items[currentItem];
-  document.getElementById('item-ja').textContent = item.ja;
-  document.getElementById('item-romaji').textContent = item.romaji ?? '';
-  document.getElementById('item-it').textContent = item.it;
-  document.getElementById('lesson-meta').textContent =
-    `Lezione ${lessons.indexOf(currentLesson) + 1}/${lessons.length} · ` +
-    `voce ${currentItem + 1}/${currentLesson.items.length}`;
+/** result = { score, words: [{ word, score, error }] } from /assess. */
+export function showFeedback({ score, words }) {
+  const NOTE = { Omission: 'saltata', Insertion: 'in più' };
+  $('score').textContent = score;
+  $('score').className = `score ${grade(score)}`;
+  $('words').replaceChildren(...words.map((w) => el('li', { className: NOTE[w.error] ? 'bad' : grade(w.score) },
+    ja('span', 'word', w.word), el('span', { className: 'word-score' }, NOTE[w.error] ?? String(w.score)))));
+  $('feedback').hidden = false;
 }
 
-/** Current lesson item { ja, romaji, it, ... }, or null on the home screen. */
-export function getCurrentItem() {
-  return currentLesson ? currentLesson.items[currentItem] : null;
-}
-
-export function nextItem() {
-  if (!currentLesson) return;
-  currentItem = (currentItem + 1) % currentLesson.items.length;
-  renderItem();
-  saveProgress(currentLesson.id, currentItem);
-}
-
-export function prevItem() {
-  if (!currentLesson) return;
-  currentItem = (currentItem - 1 + currentLesson.items.length) % currentLesson.items.length;
-  renderItem();
-  saveProgress(currentLesson.id, currentItem);
-}
+// -------------------------------------------------------------- attribution
 
 function renderAbout() {
-  const box = document.getElementById('about-text');
-  box.textContent = '';
-  const seen = new Set();
-  for (const lesson of lessons) {
-    const p = document.createElement('p');
-    p.textContent = lesson.attribution ?? '';
-    box.appendChild(p);
-    for (const item of lesson.items) {
-      const src = item.source;
-      if (!src || seen.has(src.source + (src.sentence_id ?? src.url))) continue;
-      const lic = src.license_url
-        ? `<a href="${src.license_url}">${src.license}</a>`
-        : src.license;
-      if (src.source === 'tatoeba') {
-        seen.add(src.source + src.sentence_id);
-        const a = document.createElement('p');
-        a.innerHTML =
-          `Tatoeba, frase <a href="https://tatoeba.org/en/sentences/show/${src.sentence_id}">` +
-          `#${src.sentence_id}</a>${src.owner ? ` (autore: ${src.owner})` : ''} — ${lic}.`;
-        box.appendChild(a);
-      } else if (src.source === 'japaneseness' && !seen.has('japaneseness')) {
-        seen.add('japaneseness');
-        const a = document.createElement('p');
-        a.innerHTML =
-          `Vocabolario: <a href="${src.url}">japaneseness.com</a> — set «${src.set}», ${lic}.`;
-        box.appendChild(a);
-      }
-    }
-  }
-  document.getElementById('btn-about').addEventListener('click', () => showScreen('about'));
+  const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
+  $('about-text').replaceChildren(...lessons.flatMap((l) => [
+    el('h2', {}, l.title_it),
+    el('p', {}, l.attribution ?? ''),
+    el('ul', {}, ...l.items.map(({ ja: text, source: s }) => el('li', {},
+      ja('span', '', text), ' ',
+      link(s.url, s.source === 'tatoeba' ? `Tatoeba #${s.sentence_id}` : 'japaneseness.com'),
+      s.owner ? ` di ${s.owner}, ` : ', ',
+      link(s.license_url, s.license),
+      s.note_it ? `. Nota: ${s.note_it}` : ''))),
+  ]));
 }

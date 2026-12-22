@@ -9,3 +9,6 @@ material-research.md
 node_modules/
 .wrangler/
 .dev.vars
+
+# Copia di logs/iphone-capture-probe.json
+risultato.json

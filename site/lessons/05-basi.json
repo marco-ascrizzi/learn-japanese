@@ -1,0 +1,182 @@
+{
+  "id": "05-basi",
+  "title_it": "Frasi essenziali",
+  "title_ja": "基本",
+  "prompt_it": "Ascolta e ripeti ad alta voce, poi di' «prossima».",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione frase per frase qui sotto. Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
+  "items": [
+    {
+      "ja": "はい。",
+      "romaji": "Hai.",
+      "it": "Sì.",
+      "expected_ja": "はい",
+      "expected_romaji": "hai",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 509772,
+        "owner": "e4zh1nmcz",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/509772",
+        "translation_id": 509773,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "いいえ。",
+      "romaji": "Iie.",
+      "it": "No.",
+      "expected_ja": "いいえ",
+      "expected_romaji": "iie",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 509771,
+        "owner": "e4zh1nmcz",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/509771",
+        "translation_id": 7897587,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "ちょっとすみません。",
+      "romaji": "Chotto sumimasen.",
+      "it": "Mi scusi.",
+      "expected_ja": "ちょっとすみません",
+      "expected_romaji": "chotto sumimasen",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 10985082,
+        "owner": "small_snow",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/10985082",
+        "translation_id": 2520166,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "お願いします。",
+      "romaji": "Onegai shimasu.",
+      "it": "Per favore.",
+      "expected_ja": "お願いします",
+      "expected_romaji": "onegai shimasu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 926739,
+        "owner": "riccioberto",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/926739",
+        "translation_id": 2572793,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "分かりません。",
+      "romaji": "Wakarimasen.",
+      "it": "Non capisco.",
+      "expected_ja": "分かりません",
+      "expected_romaji": "wakarimasen",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 349070,
+        "owner": "zipangu",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/349070",
+        "translation_id": 373883,
+        "translation_owner": "Pharamp"
+      }
+    },
+    {
+      "ja": "もう一度言って。",
+      "romaji": "Mō ichido itte.",
+      "it": "Dillo ancora una volta.",
+      "expected_ja": "もう一度言って",
+      "expected_romaji": "mō ichido itte",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 3506687,
+        "owner": "arnab",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/3506687",
+        "translation_id": 7536402,
+        "translation_owner": "Guybrush88",
+        "note_it": "traduzione Tatoeba «Ridillo.» adattata da noi: più letterale"
+      }
+    },
+    {
+      "ja": "これは何ですか？",
+      "romaji": "Kore wa nan desu ka?",
+      "it": "Che cos'è questo?",
+      "expected_ja": "これは何ですか",
+      "expected_romaji": "kore wa nan desu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 4621452,
+        "owner": "xDestroyerVx",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/4621452",
+        "translation_id": 2515203,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "英語が話せますか。",
+      "romaji": "Eigo ga hanasemasu ka.",
+      "it": "Parla inglese?",
+      "expected_ja": "英語が話せますか",
+      "expected_romaji": "eigo ga hanasemasu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 5390566,
+        "owner": "Yakuwari",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/5390566",
+        "translation_id": 348759,
+        "translation_owner": "zipangu"
+      }
+    },
+    {
+      "ja": "日本語は分かりません。",
+      "romaji": "Nihongo wa wakarimasen.",
+      "it": "Non capisco il giapponese.",
+      "expected_ja": "日本語は分かりません",
+      "expected_romaji": "nihongo wa wakarimasen",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 9870195,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/9870195",
+        "translation_id": 7037743,
+        "translation_owner": "Guybrush88",
+        "note_it": "traduzione Tatoeba «Non so il giapponese.» adattata da noi: 分かる = capire"
+      }
+    },
+    {
+      "ja": "大丈夫です。",
+      "romaji": "Daijōbu desu.",
+      "it": "È tutto a posto.",
+      "expected_ja": "大丈夫です",
+      "expected_romaji": "daijōbu desu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 2304911,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/2304911",
+        "translation_id": 835440,
+        "translation_owner": "riccioberto"
+      }
+    }
+  ]
+}

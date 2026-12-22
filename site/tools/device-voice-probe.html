@@ -3,46 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Probe voci — iPhone (plan §5 step 2)</title>
+  <title>Probe voci e cattura — iPhone (plan §5 step 2, §4.9 step 1)</title>
   <!--
-    Scratch tool, not part of the app. Purpose (plan.md §5 step 2):
-    record the ACTUAL speechSynthesis.getVoices() output on the real iPhone
-    before finalizing the audio strategy (iOS 18 ja-JP voice reports exist).
+    Scratch tool, not part of the app. Two purposes:
 
-    How to use on the iPhone (updated — see plan.md §8.8):
-      1. The site is on Cloudflare Workers (HTTPS), so the probe is served from
-         the same place as the app — no separate server needed.
+    A) Original (plan.md §5 step 2, §8.8): record speechSynthesis.getVoices()
+       output on the real iPhone (unchanged).
+
+    B) Phase-2 capture probe (plan.md §4.9 step 1), ADDED 2026-12-21:
+       B1. MediaRecorder.isTypeSupported sweep (§4.4: expect mp4/AAC, not WAV).
+       B2. AudioContext.sampleRate + state (decides the 48→16 kHz resample).
+       B3. AudioWorklet feature test + ScriptProcessorNode presence (§4.4).
+       B4. OPTION-B CONCURRENT TEST (§4.4): Web Speech session (it-IT, like
+           Phase-1 commands) + getUserMedia/PCM capture running at the same
+           time — both must deliver events/audio on iOS Safari.
+           If B4 PASSes → option B (silence auto-stop) is viable.
+           If B4 FAILs → fallback push-to-talk must be implemented.
+
+    How to use on the iPhone (same method as §8.8b):
+      1. Served by the Cloudflare Worker together with the site.
       2. Open  https://learn-japanese.ono-sendai.workers.dev/tools/device-voice-probe.html
          in Safari.
-      3. Tap the buttons, then copy the JSON block that appears (Share → or
-         long-press) and save it back into the repo, e.g. as
-         logs/iphone-voices.json.
-
-    Note: the "copia" button writes to the clipboard (navigator.clipboard),
-    which requires a secure context; the page prints the JSON anyway.
+      3. Tap "Avvia test B" (mic permission will be requested). SPEAK AROUND
+         THE ROOM for a few seconds; B4 auto-stops after 15 s max or with
+         "Ferma test B4".
+      4. Copy the JSON block (Share → or long-press, or "Copia JSON") and
+         save it into the repo, e.g. logs/iphone-capture-probe.json
   -->
   <style>
     body { font-family: system-ui, sans-serif; background: #101014; color: #f5f5f0; margin: 1em; }
     button { font-size: 1.2em; min-height: 60px; min-width: 140px; margin: 0.4em; border-radius: 12px; }
     pre { white-space: pre-wrap; word-break: break-all; background: #1c1c24; padding: 1em; border-radius: 12px; }
-    .ok { color: #33cc66; } .bad { color: #ff6644; }
+    .ok { color: #33cc66; } .bad { color: #ff6644; } .warn { color: #ffcc44; }
+    h2 { margin-top: 1.5em; }
   </style>
 </head>
 <body>
-  <h1>Probe voci (iPhone)</h1>
+  <h1>Probe (iPhone) — voci + cattura audio</h1>
+
+  <h2>A) Voci TTS (test originale §5/§8.8)</h2>
   <p id="summary"></p>
   <p>
     <button id="btn-ja" type="button">Prova voce giapponese</button>
     <button id="btn-it" type="button">Prova voce italiana</button>
+  </p>
+
+  <h2>B) Cattura audio (Fase 2, §4.9 passo 1)</h2>
+  <p>
+    <button id="btn-b" type="button">Avvia test B</button>
+    <button id="btn-b4stop" type="button" disabled>Ferma test B4</button>
     <button id="btn-copy" type="button">Copia JSON</button>
   </p>
+  <p id="b-hint" class="warn">B1–B3 sono istantanei. Premi «Avvia test B» (chiederà il
+     microfono), poi <b>parla</b> (es. «ciao, questa è una prova»). B4 si ferma da solo
+     dopo 15 s.</p>
   <pre id="out">attesa…</pre>
 
   <script>
     const out = document.getElementById('out');
     const summary = document.getElementById('summary');
     const synth = window.speechSynthesis;
-    let dump = { userAgent: navigator.userAgent, initialVoices: [], finalVoices: [] };
+    let dump = { userAgent: navigator.userAgent, timestamp: new Date().toISOString(),
+                 initialVoices: [], finalVoices: [], capture: null };
 
     function fmt(v) {
       return { name: v.name, lang: v.lang, default: v.default, localService: v.localService };
@@ -61,9 +83,9 @@
         itVoices: it.map(fmt),
         allVoices: voices.map(fmt),
       }, null, 2);
-      console.log('[probe] getVoices():', voices.map((v) => v.name + ' | ' + v.lang + ' | default=' + v.default));
     }
 
+    // ---------- A) TTS voices (unchanged from the original probe) ----------
     dump.initialVoices = synth ? synth.getVoices().map(fmt) : [];
     render();
     if (synth) synth.addEventListener('voiceschanged', () => {
@@ -85,11 +107,213 @@
       synth.cancel();
       synth.speak(u);
     }
-
     document.getElementById('btn-ja').addEventListener('click', () =>
       trySpeak('ja-JP', 'おはようございます', true));
     document.getElementById('btn-it').addEventListener('click', () =>
       trySpeak('it-IT', 'Buongiorno, questa è una prova.', false));
+
+    // ---------- B) Capture probe ----------
+    const cap = dump.capture = {
+      getUserMediaAvailable: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+      mediaRecorderAvailable: typeof MediaRecorder !== 'undefined',
+      isTypeSupported: null,   // B1: { mime: bool }
+      audioContext: null,      // B2: { sampleRate, state, stateAfterResume }
+      audioWorklet: null,      // B3: { exists, moduleLoads, result }
+      scriptProcessor: null,   // B3: { available }
+      optionB: null,           // B4: concurrent test result
+      b4State: 'not-run',      // not-run | running | done
+    };
+
+    // B1: MediaRecorder mime sweep (§4.4: iOS expected to give mp4/AAC, not wav)
+    const MIMES = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm',
+                   'audio/ogg;codecs=opus', 'audio/wav', 'audio/wave',
+                   'audio/x-wav', 'audio/mpeg', 'audio/aac'];
+    cap.isTypeSupported = {};
+    for (const m of MIMES) {
+      try { cap.isTypeSupported[m] = MediaRecorder.isTypeSupported(m); }
+      catch (e) { cap.isTypeSupported[m] = 'error: ' + e.message; }
+    }
+
+    // B2 + B3: AudioContext sample rate, ScriptProcessorNode, AudioWorklet test.
+    // Registers an inline AudioWorklet processor named "probe-rms" (blob URL,
+    // no extra file to deploy) whose messages tell us the module loaded and ran.
+    let b4Ctx = null;
+    async function testAudioContext() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        b4Ctx = ctx;
+        cap.audioContext = { sampleRate: ctx.sampleRate, state: ctx.state };
+        cap.scriptProcessor = { available: typeof ctx.createScriptProcessor === 'function' };
+        try { await ctx.resume(); } catch (e) { /* state already recorded */ }
+        cap.audioContext.stateAfterResume = ctx.state;
+
+        cap.audioWorklet = { exists: !!ctx.audioWorklet, moduleLoads: null, result: null };
+        if (cap.audioWorklet.exists) {
+          try {
+            const src =
+              'class ProbeRms extends AudioWorkletProcessor {\n' +
+              '  process(inputs) {\n' +
+              '    const d = inputs[0] && inputs[0][0];\n' +
+              '    if (d) { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];\n' +
+              '             this.port.postMessage(Math.sqrt(s / d.length)); }\n' +
+              '    return true;\n' +
+              '  }\n' +
+              '}\n' +
+              'registerProcessor("probe-rms", ProbeRms);\n';
+            const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+            await ctx.audioWorklet.addModule(url);
+            cap.audioWorklet.moduleLoads = true;
+            const node = new AudioWorkletNode(ctx, 'probe-rms');
+            cap.audioWorklet.result = await new Promise((res) => {
+              const t = setTimeout(() => res('timeout: no message within 2 s'), 2000);
+              node.port.onmessage = (e) => { clearTimeout(t); res('message: ' + e.data); };
+              node.connect(ctx.destination);
+            });
+          } catch (e) {
+            cap.audioWorklet.moduleLoads = false;
+            cap.audioWorklet.result = 'error: ' + e.message;
+          }
+        }
+        return ctx;
+      } catch (e) {
+        cap.audioContext = { error: e.message };
+        cap.scriptProcessor = { available: null };
+        cap.audioWorklet = { exists: false, error: e.message };
+        return null;
+      }
+    }
+
+    // B4: option B — Web Speech session + getUserMedia capture concurrently (§4.4)
+    const b4 = cap.optionB = {
+      startedAt: null, durationMs: null,
+      speechStarted: false, speechInterim: null, speechFinal: null,
+      speechError: null, speechEndFired: false,
+      audioData: false, audioSamples: 0, audioPeakRms: 0,
+      audioCtxSampleRate: null,
+      micTracksLive: null,
+      verdict: null, notes: null,
+    };
+    let b4Stream = null, b4Nodes = [], b4StopFn = null, b4Timer = null, b4Peak = 0;
+
+    async function startB4(ctx) {
+      b4.startedAt = new Date().toISOString();
+      b4.audioCtxSampleRate = ctx ? ctx.sampleRate : null;
+
+      // 1) getUserMedia capture → raw PCM via ScriptProcessor (always available
+      //    per B3; AudioWorklet only proven by B3's isolated test, we reuse the
+      //    simpler path here so one failure does not mask the other)
+      if (ctx && cap.scriptProcessor && cap.scriptProcessor.available) {
+        const source = ctx.createScriptProcessor(4096, 1, 1);
+        const srcNode = ctx.createMediaStreamSource(b4Stream);
+        source.onaudioprocess = (e) => {
+          const d = e.inputBuffer.getChannelData(0);
+          let sum = 0;
+          for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+          const rms = Math.sqrt(sum / d.length);
+          if (rms > 0.001) { b4.audioData = true; b4.audioSamples += d.length; }
+          if (rms > b4Peak) b4Peak = rms;
+          b4.audioPeakRms = Number(b4Peak.toFixed(4));
+        };
+        srcNode.connect(source);
+        source.connect(ctx.destination);
+        b4Nodes = [source, srcNode];
+      } else {
+        b4.notes = (b4.notes ? b4.notes + '; ' : '') + 'ScriptProcessor non disponibile — audio non misurato';
+      }
+
+      // 2) Web Speech session, it-IT — exactly the Phase-1 command vocabulary
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        b4.notes = (b4.notes ? b4.notes + '; ' : '') + 'SpeechRecognition non disponibile';
+      } else {
+        const rec = new SR();
+        rec.lang = 'it-IT';
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onstart = () => { b4.speechStarted = true; };
+        rec.onresult = (e) => {
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) b4.speechFinal = t;
+            else if (!b4.speechInterim) b4.speechInterim = t;
+          }
+        };
+        rec.onerror = (e) => { b4.speechError = e.error; };
+        rec.onend = () => { b4.speechEndFired = true; };
+        try { rec.start(); } catch (e) { b4.speechError = 'start error: ' + e.message; }
+        b4StopFn = () => { try { rec.stop(); } catch { /* ignore */ } };
+      }
+
+      b4.micTracksLive = b4Stream.getAudioTracks().map((t) => t.readyState);
+      cap.b4State = 'running';
+      render();
+      updateHint('Registrazione in corso — PARLA ORA. B4 si ferma da solo dopo 15 s.');
+      // hard cap so the probe never hangs (same idea as the 8 s watchdog, §3.3)
+      b4Timer = setTimeout(finishB4, 15000);
+    }
+
+    function finishB4() {
+      if (cap.b4State !== 'running') return;
+      if (b4Timer) { clearTimeout(b4Timer); b4Timer = null; }
+      if (b4StopFn) { b4StopFn(); b4StopFn = null; }
+      for (const n of b4Nodes) { try { n.disconnect(); } catch { /* ignore */ } }
+      b4Nodes = [];
+      if (b4Stream) b4Stream.getTracks().forEach((t) => t.stop());
+      if (typeof b4.startedMs === 'number') {
+        b4.durationMs = Math.round(performance.now() - b4.startedMs);
+      }
+      const speechOk = b4.speechStarted && !!(b4.speechInterim || b4.speechFinal);
+      const audioOk = b4.audioData;
+      const tracksOk = Array.isArray(b4.micTracksLive) &&
+                       b4.micTracksLive.length > 0 &&
+                       b4.micTracksLive.every((s) => s === 'live');
+      b4.verdict = (speechOk && audioOk && tracksOk)
+        ? 'PASS: Web Speech + getUserMedia concurrently deliver — option B (silence auto-stop) viable'
+        : 'FAIL: ' + JSON.stringify({ speechOk, audioOk, tracksOk,
+            speechStarted: b4.speechStarted, speechInterim: b4.speechInterim,
+            speechFinal: b4.speechFinal, speechError: b4.speechError,
+            speechEndFired: b4.speechEndFired,
+            audioData: b4.audioData, audioSamples: b4.audioSamples,
+            micTracksLive: b4.micTracksLive });
+      cap.b4State = 'done';
+      document.getElementById('btn-b4stop').disabled = true;
+      render();
+      updateHint('Test B4 terminato: speech ' + (speechOk ? 'OK' : 'MANCANTE') +
+                 ' · audio ' + (audioOk ? 'OK' : 'MANCANTE') +
+                 ' · mic live ' + (tracksOk ? 'OK' : 'NO') + '. Verdetto nel JSON qui sotto.');
+    }
+
+    async function runB() {
+      const btn = document.getElementById('btn-b');
+      btn.disabled = true;
+      // B2/B3 (ctx.resume works best inside the tap gesture)
+      const ctx = await testAudioContext();
+      render();
+      // B4: open the mic, then speech + capture concurrently
+      if (!cap.getUserMediaAvailable) {
+        b4.notes = 'getUserMedia non disponibile';
+        cap.b4State = 'done';
+        render(); btn.disabled = false; return;
+      }
+      try {
+        b4Stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        b4.notes = 'getUserMedia error: ' + e.message;
+        cap.b4State = 'done';
+        render(); btn.disabled = false; return;
+      }
+      b4.startedMs = performance.now();
+      await startB4(ctx);
+      btn.disabled = false;
+      document.getElementById('btn-b4stop').disabled = false;
+    }
+
+    function updateHint(msg) {
+      document.getElementById('b-hint').textContent = msg;
+    }
+
+    document.getElementById('btn-b').addEventListener('click', () => { runB(); });
+    document.getElementById('btn-b4stop').addEventListener('click', () => { finishB4(); });
     document.getElementById('btn-copy').addEventListener('click', async () => {
       const json = out.textContent;
       try {

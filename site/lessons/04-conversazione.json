@@ -1,0 +1,181 @@
+{
+  "id": "04-conversazione",
+  "title_it": "Quattro chiacchiere",
+  "title_ja": "会話",
+  "prompt_it": "Ascolta e ripeti ad alta voce, poi di' «prossima».",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione frase per frase qui sotto. Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
+  "items": [
+    {
+      "ja": "お元気ですか。",
+      "romaji": "Ogenki desu ka.",
+      "it": "Come sta?",
+      "expected_ja": "お元気ですか",
+      "expected_romaji": "ogenki desu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 400933,
+        "owner": "e4zh1nmcz",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/400933",
+        "translation_id": 373324,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "お名前は何ですか？",
+      "romaji": "Onamae wa nan desu ka?",
+      "it": "Come si chiama?",
+      "expected_ja": "お名前は何ですか",
+      "expected_romaji": "onamae wa nan desu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 12889995,
+        "owner": "small_snow",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/12889995",
+        "translation_id": 1441830,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "私はイタリア人です。",
+      "romaji": "Watashi wa Itariajin desu.",
+      "it": "Sono italiano.",
+      "expected_ja": "私はイタリア人です",
+      "expected_romaji": "watashi wa itariajin desu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 1615567,
+        "owner": "Meow",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/1615567",
+        "translation_id": 999958,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "ミラノ出身です。",
+      "romaji": "Mirano shusshin desu.",
+      "it": "Vengo da Milano.",
+      "expected_ja": "ミラノ出身です",
+      "expected_romaji": "mirano shusshin desu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 10651812,
+        "owner": "small_snow",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/10651812",
+        "translation_id": 1082247,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "趣味は何ですか。",
+      "romaji": "Shumi wa nan desu ka.",
+      "it": "Che hobby ha?",
+      "expected_ja": "趣味は何ですか",
+      "expected_romaji": "shumi wa nan desu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 148465,
+        "owner": "tommy__san",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/148465",
+        "translation_id": 1766571,
+        "translation_owner": "Guybrush88",
+        "note_it": "traduzione Tatoeba «Cosa fai per divertimento?» adattata da noi: più vicina al giapponese"
+      }
+    },
+    {
+      "ja": "いい天気ですね。",
+      "romaji": "Ii tenki desu ne.",
+      "it": "Bella giornata, vero?",
+      "expected_ja": "いい天気ですね",
+      "expected_romaji": "ii tenki desu ne",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 229331,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/229331",
+        "translation_id": 1318433,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "暑いです。",
+      "romaji": "Atsui desu.",
+      "it": "Fa caldo.",
+      "expected_ja": "暑いです",
+      "expected_romaji": "atsui desu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 429343,
+        "owner": "blay_paul",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/429343",
+        "translation_id": 2696809,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "寒いです。",
+      "romaji": "Samui desu.",
+      "it": "Fa freddo.",
+      "expected_ja": "寒いです",
+      "expected_romaji": "samui desu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 945288,
+        "owner": "Quazel",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/945288",
+        "translation_id": 4486,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "よい週末を！",
+      "romaji": "Yoi shūmatsu o!",
+      "it": "Buon fine settimana!",
+      "expected_ja": "よい週末を",
+      "expected_romaji": "yoi shūmatsu o",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 192903,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/192903",
+        "translation_id": 5200487,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "また明日。",
+      "romaji": "Mata ashita.",
+      "it": "A domani.",
+      "expected_ja": "また明日",
+      "expected_romaji": "mata ashita",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 195390,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/195390",
+        "translation_id": 602015,
+        "translation_owner": "Guybrush88"
+      }
+    }
+  ]
+}

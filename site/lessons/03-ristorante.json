@@ -1,0 +1,148 @@
+{
+  "id": "03-ristorante",
+  "title_it": "Bar e ristorante",
+  "title_ja": "食事",
+  "prompt_it": "Ascolta e ripeti ad alta voce, poi di' «prossima».",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione frase per frase qui sotto. Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
+  "items": [
+    {
+      "ja": "予約してあります。",
+      "romaji": "Yoyaku shite arimasu.",
+      "it": "Ho una prenotazione.",
+      "expected_ja": "予約してあります",
+      "expected_romaji": "yoyaku shite arimasu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 2213120,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/2213120",
+        "translation_id": 3116728,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "英語のメニューはありますか？",
+      "romaji": "Eigo no menyū wa arimasu ka?",
+      "it": "Avete un menù in inglese?",
+      "expected_ja": "英語のメニューはありますか",
+      "expected_romaji": "eigo no menyū wa arimasu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 3549484,
+        "owner": "tommy_san",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/3549484",
+        "translation_id": 3550089,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "お水をください。",
+      "romaji": "Omizu o kudasai.",
+      "it": "Un po' d'acqua, per favore.",
+      "expected_ja": "お水をください",
+      "expected_romaji": "omizu o kudasai",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 227004,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/227004",
+        "translation_id": 1599608,
+        "translation_owner": "Zaghawa"
+      }
+    },
+    {
+      "ja": "紅茶をお願いします。",
+      "romaji": "Kōcha o onegai shimasu.",
+      "it": "Un tè nero, per favore.",
+      "expected_ja": "紅茶をお願いします",
+      "expected_romaji": "kōcha o onegai shimasu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 9206203,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/9206203",
+        "translation_id": 383286,
+        "translation_owner": "ver",
+        "note_it": "traduzione Tatoeba «Vorrei una tazza di tè.» adattata da noi: 紅茶 è il tè nero"
+      }
+    },
+    {
+      "ja": "いただきます。",
+      "romaji": "Itadakimasu.",
+      "it": "Buon appetito!",
+      "expected_ja": "いただきます",
+      "expected_romaji": "itadakimasu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 917967,
+        "owner": "JimBreen",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/917967",
+        "translation_id": 482561,
+        "translation_owner": "Pharamp"
+      }
+    },
+    {
+      "ja": "美味しい！",
+      "romaji": "Oishii!",
+      "it": "Buonissimo!",
+      "expected_ja": "美味しい",
+      "expected_romaji": "oishii",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 11367280,
+        "owner": "purehearted",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/11367280",
+        "translation_id": 4582617,
+        "translation_owner": "Guybrush88",
+        "note_it": "traduzione Tatoeba «Gnam!» adattata da noi"
+      }
+    },
+    {
+      "ja": "ごちそうさまでした。",
+      "romaji": "Gochisōsama deshita.",
+      "it": "Grazie per il pasto.",
+      "expected_ja": "ごちそうさまでした",
+      "expected_romaji": "gochisōsama deshita",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 10100070,
+        "owner": "small_snow",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/10100070",
+        "translation_id": 3274261,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "お勘定をお願いします。",
+      "romaji": "Okanjō o onegai shimasu.",
+      "it": "Il conto, per favore.",
+      "expected_ja": "お勘定をお願いします",
+      "expected_romaji": "okanjō o onegai shimasu",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 227363,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/227363",
+        "translation_id": 4447,
+        "translation_owner": "Pharamp"
+      }
+    }
+  ]
+}

@@ -1,5 +1,14 @@
 {
   "devDependencies": {
+    "playwright-core": "^1.66.1",
     "wrangler": "^4.173.1"
+  },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/unit.test.mjs test/recognition.test.mjs",
+    "test:browser": "node test/browser.mjs",
+    "deploy": "wrangler deploy"
   }
 }

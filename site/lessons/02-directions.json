@@ -1,10 +1,45 @@
 {
   "id": "02-directions",
   "title_it": "Indicazioni stradali",
-  "prompt_it": "Ascolta e ripeti ad alta voce. Poi passa all'elemento successivo.",
+  "title_ja": "道案内",
+  "prompt_it": "Ascolta e ripeti ad alta voce, poi di' «prossima».",
   "license": "CC BY-SA 4.0",
-  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione per frase nel campo source di ogni elemento. Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
+  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione frase per frase qui sotto. Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
   "items": [
+    {
+      "ja": "駅はどこですか。",
+      "romaji": "Eki wa doko desu ka.",
+      "it": "Dov'è la stazione?",
+      "expected_ja": "駅はどこですか",
+      "expected_romaji": "eki wa doko desu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 188894,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/188894",
+        "translation_id": 638540,
+        "translation_owner": "Guybrush88"
+      }
+    },
+    {
+      "ja": "バス停はどこにありますか。",
+      "romaji": "Basutei wa doko ni arimasu ka.",
+      "it": "Dov'è la fermata dell'autobus?",
+      "expected_ja": "バス停はどこにありますか",
+      "expected_romaji": "basutei wa doko ni arimasu ka",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 198045,
+        "owner": "bunbuku",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/198045",
+        "translation_id": 1549961,
+        "translation_owner": "Guybrush88"
+      }
+    },
     {
       "ja": "新宿に行く道を教えてください。",
       "romaji": "Shinjuku ni iku michi o oshiete kudasai.",
@@ -25,11 +60,29 @@
       }
     },
     {
+      "ja": "右に曲がってください。",
+      "romaji": "Migi ni magatte kudasai.",
+      "it": "Giri a destra, per favore.",
+      "expected_ja": "右に曲がってください",
+      "expected_romaji": "migi ni magatte kudasai",
+      "source": {
+        "source": "tatoeba",
+        "sentence_id": 2349244,
+        "owner": "hutian",
+        "license": "CC BY 2.0 FR",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
+        "url": "https://tatoeba.org/en/sentences/show/2349244",
+        "translation_id": 5625883,
+        "translation_owner": "dnnywld",
+        "note_it": "traduzione Tatoeba «Girate a destra, per favore.» adattata da noi: forma di cortesia singolare"
+      }
+    },
+    {
       "ja": "左に曲がれば、郵便局が見える。",
       "romaji": "Hidari ni magareba, yūbinkyoku ga mieru.",
       "it": "Girando a sinistra vedrai l'ufficio postale.",
       "expected_ja": "左に曲がれば、郵便局が見える",
-      "expected_romaji": "hidari ni magareba, yuubinkyoku ga mieru",
+      "expected_romaji": "hidari ni magareba, yūbinkyoku ga mieru",
       "source": {
         "source": "tatoeba",
         "sentence_id": 170932,
@@ -63,7 +116,7 @@
       "romaji": "Aruku to tōi desu ka.",
       "it": "È distante se vado a piedi?",
       "expected_ja": "歩くと遠いですか",
-      "expected_romaji": "aruku to tooi desu ka",
+      "expected_romaji": "aruku to tōi desu ka",
       "source": {
         "source": "tatoeba",
         "sentence_id": 83205,
@@ -77,28 +130,11 @@
       }
     },
     {
-      "ja": "ここで待っていてください。",
-      "romaji": "Koko de matte ite kudasai.",
-      "it": "Aspetta qui, per favore.",
-      "expected_ja": "ここで待っていてください",
-      "expected_romaji": "koko de matte ite kudasai",
-      "source": {
-        "source": "tatoeba",
-        "sentence_id": 224540,
-        "owner": "small_snow",
-        "license": "CC BY 2.0 FR",
-        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
-        "url": "https://tatoeba.org/en/sentences/show/224540",
-        "translation_id": 1506235,
-        "translation_owner": "small_snow"
-      }
-    },
-    {
       "ja": "近道をしよう。",
-      "romaji": "Michimichi o shiyō.",
+      "romaji": "Chikamichi o shiyō.",
       "it": "Prendiamo una scorciatoia.",
       "expected_ja": "近道をしよう",
-      "expected_romaji": "michimichi o shiyou",
+      "expected_romaji": "chikamichi o shiyō",
       "source": {
         "source": "tatoeba",
         "sentence_id": 179791,
@@ -111,37 +147,20 @@
       }
     },
     {
-      "ja": "ここに住んでいます。",
-      "romaji": "Koko ni sunde imasu.",
-      "it": "Abito qui.",
-      "expected_ja": "ここに住んでいます",
-      "expected_romaji": "koko ni sunde imasu",
+      "ja": "道に迷ってしまった。",
+      "romaji": "Michi ni mayotte shimatta.",
+      "it": "Mi sono perso.",
+      "expected_ja": "道に迷ってしまった",
+      "expected_romaji": "michi ni mayotte shimatta",
       "source": {
         "source": "tatoeba",
-        "sentence_id": 13252758,
-        "owner": "atitarev",
+        "sentence_id": 3480582,
+        "owner": "arnab",
         "license": "CC BY 2.0 FR",
         "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
-        "url": "https://tatoeba.org/en/sentences/show/13252758",
-        "translation_id": 1488527,
-        "translation_owner": "atitarev"
-      }
-    },
-    {
-      "ja": "ここは病院です。",
-      "romaji": "Koko wa byōin desu.",
-      "it": "Questo è un ospedale.",
-      "expected_ja": "ここは病院です",
-      "expected_romaji": "koko wa byouin desu",
-      "source": {
-        "source": "tatoeba",
-        "sentence_id": 2604697,
-        "owner": "tommy_san",
-        "license": "CC BY 2.0 FR",
-        "license_url": "https://creativecommons.org/licenses/by/2.0/fr/",
-        "url": "https://tatoeba.org/en/sentences/show/2604697",
-        "translation_id": 2601370,
-        "translation_owner": "tommy_san"
+        "url": "https://tatoeba.org/en/sentences/show/3480582",
+        "translation_id": 6546796,
+        "translation_owner": "Guybrush88"
       }
     }
   ]

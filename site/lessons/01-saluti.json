@@ -1,14 +1,15 @@
 {
   "id": "01-saluti",
   "title_it": "Saluti",
-  "prompt_it": "Ascolta e ripeti ad alta voce. Poi passa all'elemento successivo.",
+  "title_ja": "挨拶",
+  "prompt_it": "Ascolta e ripeti ad alta voce, poi di' «prossima».",
   "license": "CC BY-SA 4.0",
-  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione per frase nel campo source di ogni elemento. Vocabolario: japaneseness.com, set N5 «Greetings and set phrases», CC BY-SA 4.0 (il share-alike si applica a questo file derivato). Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
+  "attribution": "Frasi: Tatoeba (https://tatoeba.org), CC BY 2.0 FR, attribuzione frase per frase qui sotto. Vocabolario: japaneseness.com, set N5 «Greetings and set phrases», CC BY-SA 4.0 (il share-alike si applica a questo file derivato). Romaji: conversione Hepburn nostra, non presente nei dati di origine.",
   "items": [
     {
       "ja": "おはようございます。",
-      "romaji": "ohayō gozaimasu.",
-      "it": "Buongiorno!",
+      "romaji": "Ohayō gozaimasu.",
+      "it": "Buongiorno! (al mattino)",
       "expected_ja": "おはようございます",
       "expected_romaji": "ohayō gozaimasu",
       "source": {
@@ -23,8 +24,8 @@
     },
     {
       "ja": "こんにちは！",
-      "romaji": "konnichiwa!",
-      "it": "Ciao!",
+      "romaji": "Konnichiwa!",
+      "it": "Buongiorno! (durante il giorno)",
       "expected_ja": "こんにちは",
       "expected_romaji": "konnichiwa",
       "source": {
@@ -39,7 +40,7 @@
     },
     {
       "ja": "はじめまして。",
-      "romaji": "hajimemashite.",
+      "romaji": "Hajimemashite.",
       "it": "Piacere di conoscerti.",
       "expected_ja": "はじめまして",
       "expected_romaji": "hajimemashite",
@@ -55,7 +56,7 @@
     },
     {
       "ja": "本当にありがとう！",
-      "romaji": "hontō ni arigatō!",
+      "romaji": "Hontō ni arigatō!",
       "it": "Grazie mille!",
       "expected_ja": "本当にありがとう",
       "expected_romaji": "hontō ni arigatō",
@@ -71,7 +72,7 @@
     },
     {
       "ja": "どういたしまして。",
-      "romaji": "dō itashimashite.",
+      "romaji": "Dō itashimashite.",
       "it": "Prego.",
       "expected_ja": "どういたしまして",
       "expected_romaji": "dō itashimashite",
@@ -87,7 +88,7 @@
     },
     {
       "ja": "本当にごめんなさい。",
-      "romaji": "hontō ni gomen nasai.",
+      "romaji": "Hontō ni gomen nasai.",
       "it": "Mi dispiace tanto.",
       "expected_ja": "本当にごめんなさい",
       "expected_romaji": "hontō ni gomen nasai",
@@ -103,7 +104,7 @@
     },
     {
       "ja": "さようなら",
-      "romaji": "sayōnara",
+      "romaji": "Sayōnara",
       "it": "Arrivederci",
       "expected_ja": "さようなら",
       "expected_romaji": "sayōnara",
@@ -119,10 +120,10 @@
     },
     {
       "ja": "おやすみなさい",
-      "romaji": "oyasuminasai",
+      "romaji": "Oyasumi nasai",
       "it": "Buonanotte",
       "expected_ja": "おやすみなさい",
-      "expected_romaji": "oyasuminasai",
+      "expected_romaji": "oyasumi nasai",
       "source": {
         "source": "japaneseness",
         "set": "V1 Greetings and set phrases",

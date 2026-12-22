@@ -3,62 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101014">
-  <!-- Public site with no access control (plan.md §3.1): ask crawlers not to index it. -->
+  <meta name="theme-color" content="#121a33">
+  <meta name="color-scheme" content="dark">
+  <!-- Public site with no login: ask search engines not to index it. -->
   <meta name="robots" content="noindex">
-  <title>Impara il giapponese — Phase 1</title>
+  <title>Impara il giapponese</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <!-- Phase 1 shell (plan.md §3.5). Voice + buttons wired by js/app.js (step 4). -->
-  <header class="status-bar" id="status-bar" role="status">
-    <span class="status-dot" id="status-dot"></span>
-    <span id="status-text">pronto</span>
+<body data-screen="home" data-phase="idle">
+  <svg hidden>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3.2"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <button id="btn-back" type="button" hidden><svg><use href="#i-prev"/></svg>Lezioni</button>
+    <p class="status" role="status"><span id="status-text">pronto</span></p>
   </header>
+  <p id="tts-banner" class="banner hidden" role="alert"></p>
 
-  <!-- Fallback banner shown when no ja-* voice is found (plan §1.2/§2.3, js/speech/tts.js) -->
-  <div id="tts-banner" class="banner hidden" role="alert">Voce giapponese non disponibile</div>
-
-  <main id="app">
-    <!-- Screen 1: home / lesson list (rendered by js/ui.js) -->
+  <main>
     <section id="screen-home" class="screen">
-      <h1>Lezioni</h1>
-      <ul id="lesson-list" class="lesson-list" aria-label="elenco lezioni"></ul>
-      <button class="big-btn" id="btn-voice" type="button" aria-label="comando vocale">🎤</button>
-      <p class="hint">Premi 🎤 e di': «inizia la lezione uno» — oppure tocca una lezione qui sopra.</p>
+      <div class="hero">
+        <h1><span lang="ja">日本語</span> Impara il giapponese</h1>
+        <button class="sun" id="btn-voice" type="button" aria-label="Comando vocale"><svg><use href="#i-mic"/></svg></button>
+        <div class="waves" aria-hidden="true"></div>
+      </div>
+      <p class="hint">Tocca il sole e di' <q>lezione uno</q> o <q>riprendi</q></p>
+      <button class="resume" id="btn-resume" type="button" hidden></button>
+      <ol class="lesson-list" id="lesson-list" aria-label="Lezioni"></ol>
+      <button class="text-btn" id="btn-about" type="button">Fonti e licenze</button>
     </section>
 
-    <!-- Screen 2: lesson card (rendered by js/ui.js) -->
-    <section id="screen-lesson" class="screen hidden" aria-label="lezione">
-      <p class="lesson-title" id="lesson-title"></p>
-      <p class="instruction" id="lesson-instruction"></p>
-      <article class="lesson-card">
-        <p class="ja" id="item-ja"></p>
-        <p class="romaji" id="item-romaji"></p>
-        <p class="it" id="item-it"></p>
-      </article>
-      <nav class="big-buttons" aria-label="controlli">
-        <!-- Wired to the state machine in js/app.js (plan §3.3 rule 4). -->
-        <button class="big-btn" id="btn-prev" type="button" aria-label="precedente">⏮</button>
-        <button class="big-btn" id="btn-play" type="button" aria-label="play/pausa">▶</button>
-        <button class="big-btn" id="btn-next" type="button" aria-label="successiva">⏭</button>
-      </nav>
-      <p class="lesson-meta" id="lesson-meta"></p>
-      <div class="footer-inline">
-        <button class="link-btn" id="btn-home" type="button">← Lezioni</button>
+    <section id="screen-lesson" class="screen" hidden>
+      <div class="lesson-head">
+        <h1 id="lesson-title"></h1>
+        <span id="lesson-count"></span>
+        <ol class="steps" id="steps" aria-hidden="true"></ol>
+      </div>
+
+      <div class="stage">
+        <article id="card">
+          <p class="ja" id="item-ja" lang="ja"></p>
+          <p class="romaji" id="item-romaji"></p>
+          <p class="it" id="item-it"></p>
+          <div class="feedback" id="feedback" hidden>
+            <span class="score" id="score"></span>
+            <ul class="words" id="words"></ul>
+          </div>
+        </article>
+        <div class="done" id="done" hidden>
+          <p class="ja" lang="ja">よくできました</p>
+          <p class="it">Ben fatto, lezione finita.</p>
+          <button class="chip" id="btn-again" type="button">Rifai la lezione</button>
+          <button class="chip" id="btn-next-lesson" type="button"></button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="main-controls">
+          <button class="nav" id="btn-prev" type="button" aria-label="Frase precedente"><svg><use href="#i-prev"/></svg></button>
+          <button class="sun" id="btn-play" type="button" aria-label="Avvia"><svg class="when-paused"><use href="#i-play"/></svg><svg class="when-playing"><use href="#i-pause"/></svg></button>
+          <button class="nav" id="btn-next" type="button" aria-label="Frase successiva"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <div class="chips">
+          <button class="chip" id="btn-repeat" type="button">Ripeti</button>
+          <button class="chip" id="btn-slow" type="button" aria-pressed="false">Lento</button>
+          <button class="chip" id="btn-practice" type="button" aria-pressed="false">Pronuncia</button>
+        </div>
+        <p class="hint">A voce: prossima, indietro, ripeti, più lento, ferma</p>
       </div>
     </section>
 
-    <!-- Attribution / about screen (required: plan.md §5 step 0) -->
-    <section id="screen-about" class="screen hidden">
-      <h1>Attribuzioni</h1>
+    <section id="screen-about" class="screen" hidden>
+      <h1>Fonti e licenze</h1>
       <div id="about-text"></div>
     </section>
   </main>
-
-  <footer class="footer">
-    <button class="link-btn" id="btn-about" type="button">Attribuzioni e licenze</button>
-  </footer>
 
   <script type="module" src="js/app.js"></script>
 </body>
