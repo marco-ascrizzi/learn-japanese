@@ -1,9 +1,8 @@
-// End-to-end in real Chromium, against `wrangler dev` and a fake Azure.
+// End-to-end in real Chromium, against `wrangler dev` and a fake Whisper.
 // Speech synthesis/recognition are scripted (no engine in headless Chromium);
 // microphone capture, WAV encoding, the Worker and the page are the real ones.
 //   npm run test:browser [-- screenshots-folder]      CHROMIUM=/path/to/chrome
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
 import { existsSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,24 +22,10 @@ writeFileSync(mic, Buffer.from(encodeWav(Float32Array.from({ length: 48000 * 12 
   return t > 1 && t < 2.4 ? 0.4 * Math.sin(2 * Math.PI * 220 * t) : 0.001 * Math.sin(i);
 }), 48000)));
 
-const azureCalls = [];
-const azure = createServer((req, res) => {
-  const body = [];
-  req.on('data', (c) => body.push(c)).on('end', () => {
-    azureCalls.push({ bytes: Buffer.concat(body), params: JSON.parse(Buffer.from(req.headers['pronunciation-assessment'], 'base64')) });
-    res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ RecognitionStatus: 'Success', NBest: [{ Display: '駅はどこですか。', PronScore: 78, Words: [
-      { Word: '駅', AccuracyScore: 95, ErrorType: 'None' }, { Word: 'は', AccuracyScore: 88, ErrorType: 'None' },
-      { Word: 'どこ', AccuracyScore: 41, ErrorType: 'Mispronunciation' }, { Word: 'ですか', AccuracyScore: 72, ErrorType: 'None' }] }] }));
-  });
-}).listen(0);
-await new Promise((r) => azure.on('listening', r));
-
 const PORT = 8791;
 const BASE = `http://localhost:${PORT}`;
-const server = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', '0', '--var', 'AZURE_SPEECH_KEY:test', '--var', 'ACCESS_CODE:prova',
-  '--var', `AZURE_SPEECH_ENDPOINT:http://localhost:${azure.address().port}/`], { detached: true, stdio: 'ignore' });
-const cleanup = () => { rmSync(tmp, { recursive: true, force: true }); try { process.kill(-server.pid); } catch { /* gone */ } azure.close(); };
+const server = spawn('npx', ['wrangler', 'dev', '-c', 'test/wrangler.jsonc', '--port', PORT, '--inspector-port', '0'], { detached: true, stdio: 'ignore' });
+const cleanup = () => { rmSync(tmp, { recursive: true, force: true }); try { process.kill(-server.pid); } catch { /* gone */ } };
 process.on('exit', cleanup);
 for (let i = 0; ; i++) {
   if (await fetch(BASE).then((r) => r.ok, () => false)) break;
@@ -152,20 +137,22 @@ const scenarios = {
     await p.click('.lesson >> nth=1'); await p.listening();
     await p.click('#btn-practice');
     check('asks to repeat', await p.until(() => document.querySelector('#status-text').textContent === 'ora ripeti tu'));
-    check('grading shows words and score', await p.until(() => !document.querySelector('#feedback').hidden), await p.status());
+    check('grading shows the verdict and what was heard', await p.until(() => !document.querySelector('#feedback').hidden), await p.status());
     await p.shot('feedback');
-    const call = azureCalls.at(-1);
-    const sec = call ? (call.bytes.length - 44) / 32000 : 0;
-    check('Azure got 16 kHz WAV with the voice', call?.bytes.readUInt32LE(24) === 16000 && sec > 1.5 && sec < 6, sec);
-    check('and the reference text', call?.params.ReferenceText === '駅はどこですか', call?.params);
-    check('weak word is spoken again', await p.until(() => spoken.includes('どこ')));
+    check('verdict «Quasi»', (await p.textContent('#verdict')) === 'Quasi', await p.textContent('#feedback'));
+    check('heard sounds under the word', (await p.textContent('#words')).includes('«dezuka»'), await p.textContent('#words'));
+    const call = (await fetch(`${BASE}/_calls`).then((r) => r.json())).at(-1);
+    const wav = Buffer.from(call?.audio ?? '', 'base64');
+    const sec = (wav.length - 44) / 32000;
+    check('Whisper got 16 kHz WAV with the voice', wav.length > 44 && wav.readUInt32LE(24) === 16000 && sec > 1.5 && sec < 6, sec);
+    check('weak word is spoken again', await p.until(() => spoken.includes('どこ')), await p.evaluate(() => spoken));
     check('then listens for commands', await p.listening());
     check('no page errors', !p.errors.length, p.errors);
   },
   async playback() {
     const p = await open({ storage: { practice: true } });
     await p.click('.lesson >> nth=0');
-    check('without Azure plays the voice back', await p.until(() => document.querySelector('#status-text').textContent === 'riascoltati'), await p.status());
+    check('without the access code plays the voice back', await p.until(() => document.querySelector('#status-text').textContent === 'riascoltati'), await p.status());
     check('then listens for commands', await p.listening());
     check('no page errors', !p.errors.length, p.errors);
   },

@@ -1,7 +1,7 @@
 // ui.js — everything that touches the page: screens, lesson card, status, feedback.
 
 import { loadLessons, loadState, saveState } from './lesson-store.js';
-import { grade } from './speech/grading.js';
+import { grade, verdict, VERDICT_IT } from './speech/grading.js';
 
 const $ = (id) => document.getElementById(id);
 const KANJI = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
@@ -158,13 +158,15 @@ export function clearFeedback() {
   $('feedback').hidden = true;
 }
 
-/** result = { score, words: [{ word, score, error }] } from /assess. */
-export function showFeedback({ score, words }) {
-  const NOTE = { Omission: 'saltata', Insertion: 'in più' };
-  $('score').textContent = score;
-  $('score').className = `score ${grade(score)}`;
-  $('words').replaceChildren(...words.map((w) => el('li', { className: NOTE[w.error] ? 'bad' : grade(w.score) },
-    ja('span', 'word', w.word), el('span', { className: 'word-score' }, NOTE[w.error] ?? String(w.score)))));
+/** result = { score, words: [{ word, score, heard }] } from /assess.
+ *  Under each word that was not perfect: the sounds that were heard. */
+export function showFeedback(result) {
+  const v = verdict(result);
+  $('verdict').textContent = VERDICT_IT[v];
+  $('verdict').className = `verdict ${v}`;
+  $('words').replaceChildren(...result.words.map((w) => el('li', { className: grade(w.score) },
+    ja('span', 'word', w.word),
+    el('span', { className: 'heard' }, w.score === 100 ? '✓' : w.heard ? `«${w.heard}»` : 'non sentita'))));
   $('feedback').hidden = false;
 }
 

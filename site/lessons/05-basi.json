@@ -11,6 +11,7 @@
       "romaji": "Hai.",
       "it": "Sì.",
       "expected_ja": "はい",
+      "words": "はい",
       "expected_romaji": "hai",
       "source": {
         "source": "tatoeba",
@@ -28,6 +29,7 @@
       "romaji": "Iie.",
       "it": "No.",
       "expected_ja": "いいえ",
+      "words": "いいえ",
       "expected_romaji": "iie",
       "source": {
         "source": "tatoeba",
@@ -45,6 +47,7 @@
       "romaji": "Chotto sumimasen.",
       "it": "Mi scusi.",
       "expected_ja": "ちょっとすみません",
+      "words": "ちょっと すみません",
       "expected_romaji": "chotto sumimasen",
       "source": {
         "source": "tatoeba",
@@ -62,6 +65,7 @@
       "romaji": "Onegai shimasu.",
       "it": "Per favore.",
       "expected_ja": "お願いします",
+      "words": "お願いします=おねがいします",
       "expected_romaji": "onegai shimasu",
       "source": {
         "source": "tatoeba",
@@ -79,6 +83,7 @@
       "romaji": "Wakarimasen.",
       "it": "Non capisco.",
       "expected_ja": "分かりません",
+      "words": "分かりません=わかりません",
       "expected_romaji": "wakarimasen",
       "source": {
         "source": "tatoeba",
@@ -96,6 +101,7 @@
       "romaji": "Mō ichido itte.",
       "it": "Dillo ancora una volta.",
       "expected_ja": "もう一度言って",
+      "words": "もう 一度=いちど 言って=いって",
       "expected_romaji": "mō ichido itte",
       "source": {
         "source": "tatoeba",
@@ -114,6 +120,7 @@
       "romaji": "Kore wa nan desu ka?",
       "it": "Che cos'è questo?",
       "expected_ja": "これは何ですか",
+      "words": "これ は=わ,は 何=なん ですか",
       "expected_romaji": "kore wa nan desu ka",
       "source": {
         "source": "tatoeba",
@@ -131,6 +138,7 @@
       "romaji": "Eigo ga hanasemasu ka.",
       "it": "Parla inglese?",
       "expected_ja": "英語が話せますか",
+      "words": "英語が=えいごが 話せますか=はなせますか",
       "expected_romaji": "eigo ga hanasemasu ka",
       "source": {
         "source": "tatoeba",
@@ -148,6 +156,7 @@
       "romaji": "Nihongo wa wakarimasen.",
       "it": "Non capisco il giapponese.",
       "expected_ja": "日本語は分かりません",
+      "words": "日本語=にほんご,にっぽんご は=わ,は 分かりません=わかりません",
       "expected_romaji": "nihongo wa wakarimasen",
       "source": {
         "source": "tatoeba",
@@ -166,6 +175,7 @@
       "romaji": "Daijōbu desu.",
       "it": "È tutto a posto.",
       "expected_ja": "大丈夫です",
+      "words": "大丈夫=だいじょうぶ です",
       "expected_romaji": "daijōbu desu",
       "source": {
         "source": "tatoeba",

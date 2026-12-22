@@ -11,6 +11,7 @@
       "romaji": "Yoyaku shite arimasu.",
       "it": "Ho una prenotazione.",
       "expected_ja": "予約してあります",
+      "words": "予約=よやく して あります",
       "expected_romaji": "yoyaku shite arimasu",
       "source": {
         "source": "tatoeba",
@@ -28,6 +29,7 @@
       "romaji": "Eigo no menyū wa arimasu ka?",
       "it": "Avete un menù in inglese?",
       "expected_ja": "英語のメニューはありますか",
+      "words": "英語の=えいごの メニュー は=わ,は ありますか",
       "expected_romaji": "eigo no menyū wa arimasu ka",
       "source": {
         "source": "tatoeba",
@@ -45,6 +47,7 @@
       "romaji": "Omizu o kudasai.",
       "it": "Un po' d'acqua, per favore.",
       "expected_ja": "お水をください",
+      "words": "お水を=おみずを ください",
       "expected_romaji": "omizu o kudasai",
       "source": {
         "source": "tatoeba",
@@ -62,6 +65,7 @@
       "romaji": "Kōcha o onegai shimasu.",
       "it": "Un tè nero, per favore.",
       "expected_ja": "紅茶をお願いします",
+      "words": "紅茶を=こうちゃを お願いします=おねがいします",
       "expected_romaji": "kōcha o onegai shimasu",
       "source": {
         "source": "tatoeba",
@@ -80,6 +84,7 @@
       "romaji": "Itadakimasu.",
       "it": "Buon appetito!",
       "expected_ja": "いただきます",
+      "words": "いただきます",
       "expected_romaji": "itadakimasu",
       "source": {
         "source": "tatoeba",
@@ -97,6 +102,7 @@
       "romaji": "Oishii!",
       "it": "Buonissimo!",
       "expected_ja": "美味しい",
+      "words": "美味しい=おいしい",
       "expected_romaji": "oishii",
       "source": {
         "source": "tatoeba",
@@ -115,6 +121,7 @@
       "romaji": "Gochisōsama deshita.",
       "it": "Grazie per il pasto.",
       "expected_ja": "ごちそうさまでした",
+      "words": "ごちそうさま でした",
       "expected_romaji": "gochisōsama deshita",
       "source": {
         "source": "tatoeba",
@@ -132,6 +139,7 @@
       "romaji": "Okanjō o onegai shimasu.",
       "it": "Il conto, per favore.",
       "expected_ja": "お勘定をお願いします",
+      "words": "お勘定を=おかんじょうを お願いします=おねがいします",
       "expected_romaji": "okanjō o onegai shimasu",
       "source": {
         "source": "tatoeba",

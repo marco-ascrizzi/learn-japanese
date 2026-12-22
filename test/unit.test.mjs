@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseCommand, HELP_TEXT_IT } from '../site/js/speech/commands.js';
 import { createEndpointer, resample, encodeWav } from '../site/js/speech/recorder.js';
-import worker, { normalise } from '../worker/index.js';
+import worker from '../worker/index.js';
+import { parseWords, scorePhrase, sounds } from '../worker/score.js';
+import { verdict } from '../site/js/speech/grading.js';
 
 test('commands', () => {
   const cases = {
@@ -56,43 +58,52 @@ test('wav header', () => {
   assert.equal(v.getInt16(46, true), 32767);
 });
 
-const env = { AZURE_SPEECH_KEY: 'k', AZURE_SPEECH_REGION: 'italynorth', ACCESS_CODE: 'codice è' };
-const call = (init = {}, e = env, q = '?text=%E3%81%AF%E3%81%84') => worker.fetch(new Request(`https://x/assess${q}`, init), e);
-const post = (body, code = env.ACCESS_CODE) => ({ method: 'POST', body, headers: { 'X-Access-Code': encodeURIComponent(code) } });
+const env = (run = () => { throw new Error('must not be called'); }) => ({ ACCESS_CODE: 'codice è', AI: { run } });
+const call = (init = {}, e = env(), q = '?words=%E3%81%AF%E3%81%84') => worker.fetch(new Request(`https://x/assess${q}`, init), e);
+const post = (body, code = 'codice è') => ({ method: 'POST', body, headers: { 'X-Access-Code': encodeURIComponent(code) } });
 const wav = encodeWav(new Float32Array(1600));
 
-test('worker refuses bad requests without calling Azure', async (t) => {
-  const f = t.mock.method(globalThis, 'fetch', () => { throw new Error('must not be called'); });
+test('worker refuses bad requests without calling Whisper', async () => {
   assert.deepEqual(await (await call()).json(), { enabled: false });
   assert.deepEqual(await (await call({ headers: post('').headers })).json(), { enabled: true });
+  assert.deepEqual(await (await call({ headers: post('').headers }, { ACCESS_CODE: 'codice è' })).json(), { enabled: false });
   assert.equal((await call(post(wav), {})).status, 503);
+  assert.equal((await call(post(wav, ''), { AI: {} })).status, 503); // no code set: closed, not open
   assert.equal((await call(post(wav, 'no'))).status, 401);
-  assert.equal((await call(post(wav), env, '')).status, 400);
+  assert.equal((await call(post(wav), env(), '')).status, 400);
   assert.equal((await call(post('ciao'))).status, 400);
   assert.equal((await call(post(new ArrayBuffer(800_000)))).status, 413);
-  assert.equal((await worker.fetch(new Request('https://x/altro'), env)).status, 404);
-  assert.equal(f.mock.callCount(), 0);
+  assert.equal((await worker.fetch(new Request('https://x/altro'), env())).status, 404);
 });
 
-test('worker calls Azure as documented and hides its errors', async (t) => {
+test('worker sends the audio to Whisper, not the expected phrase, and hides its errors', async (t) => {
   let sent;
-  t.mock.method(globalThis, 'fetch', async (url, init) => { sent = { url, init }; return Response.json({ RecognitionStatus: 'Success', NBest: [{ PronScore: 91.6, Words: [] }] }); });
-  assert.equal((await (await call(post(wav))).json()).score, 92);
-  assert.match(sent.url, /^https:\/\/italynorth\.stt\.speech\.microsoft\.com\/.*language=ja-JP&format=detailed$/);
-  const params = JSON.parse(Buffer.from(sent.init.headers['Pronunciation-Assessment'], 'base64').toString());
-  assert.equal(params.ReferenceText, 'はい');
+  const res = await call(post(wav), env(async (model, input) => { sent = { model, input }; return { text: 'はい。' }; }));
+  assert.deepEqual(await res.json(), { heard: 'はい。', score: 100, words: [{ word: 'はい', score: 100, heard: 'hai' }] });
+  assert.equal(sent.input.audio, Buffer.from(wav).toString('base64'));
+  assert.equal(sent.input.language, 'ja');
+  assert.ok(!sent.input.initial_prompt.includes('はい'));
   t.mock.method(console, 'error', () => {});
-  t.mock.method(globalThis, 'fetch', async () => new Response('secret detail', { status: 401 }));
-  const res = await call(post(wav));
-  assert.equal(res.status, 502);
-  assert.deepEqual(await res.json(), { error: 'chiave Azure rifiutata' });
+  const fail = async (message) => { const r = await call(post(wav), env(async () => { throw new Error(message); })); return [r.status, (await r.json()).error]; };
+  assert.deepEqual(await fail('4006: you have used up your daily free allocation of 10,000 neurons'), [429, 'valutazioni gratuite di oggi finite']);
+  assert.deepEqual(await fail('secret detail'), [502, 'Whisper non risponde']);
 });
 
-test('both documented Azure shapes', () => {
-  const flat = { RecognitionStatus: 'Success', NBest: [{ PronScore: 70, Words: [{ Word: '駅', AccuracyScore: 40, ErrorType: 'Mispronunciation' }] }] };
-  const nested = { RecognitionStatus: 'Success', NBest: [{ PronunciationAssessment: { PronScore: 70 }, Words: [{ Word: '駅', PronunciationAssessment: { AccuracyScore: 40, ErrorType: 'Mispronunciation' } }] }] };
-  assert.deepEqual(normalise(flat), normalise(nested));
-  assert.deepEqual(normalise({ RecognitionStatus: 'NoMatch' }), { status: 'NoMatch', words: [] });
+test('sounds: spelling does not matter, pronunciation does', () => {
+  const eki = '駅=えき は=わ,は どこ ですか';
+  for (const heard of ['駅は どこですか?', 'えきは、どこですか。', 'エキワドコデスカ', 'eki wa doko desu ka']) assert.equal(scorePhrase(eki, heard).score, 100, heard);
+  const off = scorePhrase(eki, 'えきわ どこでづかあ。');
+  assert.deepEqual(off.words.map((w) => w.score === 100), [true, true, true, false]);
+  assert.equal(scorePhrase(eki, '').score, 0);
+  assert.equal(scorePhrase('右に=みぎに 曲がって=まがって ください', '右に曲がって下さい').score, 100);
+  assert.equal(scorePhrase('どういたしまして', 'どーいたしまして').score, 100);
+  assert.ok(scorePhrase('さようなら', 'おやすみなさい').score < 60);
+});
+
+test('verdict', () => {
+  assert.equal(verdict({ score: 100, words: [{ score: 100 }] }), 'good');
+  assert.equal(verdict({ score: 92, words: [{ score: 100 }, { score: 60 }] }), 'fair');
+  assert.equal(verdict({ score: 40, words: [{ score: 40 }] }), 'bad');
 });
 
 test('lesson files', () => {
@@ -104,6 +115,10 @@ test('lesson files', () => {
       for (const k of ['ja', 'romaji', 'it', 'expected_ja']) assert.ok(i[k], `${id} ${i.ja} ${k}`);
       assert.doesNotMatch(i.expected_ja, /[。？！?!]$/);
       assert.ok(i.source.license && i.source.url);
+      const words = parseWords(i.words);
+      assert.equal(words.map((w) => w.surface).join(''), i.expected_ja.replace('、', ''));
+      for (const w of words) for (const r of w.readings) assert.match(sounds(r), /^[a-zCST]+$/, `${i.ja}: reading of ${w.surface}`);
+      assert.equal(scorePhrase(i.words, i.ja).score, 100, i.ja);
     }
   }
 });

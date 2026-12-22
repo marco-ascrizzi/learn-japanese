@@ -11,6 +11,7 @@
       "romaji": "Eki wa doko desu ka.",
       "it": "Dov'è la stazione?",
       "expected_ja": "駅はどこですか",
+      "words": "駅=えき は=わ,は どこ ですか",
       "expected_romaji": "eki wa doko desu ka",
       "source": {
         "source": "tatoeba",
@@ -28,6 +29,7 @@
       "romaji": "Basutei wa doko ni arimasu ka.",
       "it": "Dov'è la fermata dell'autobus?",
       "expected_ja": "バス停はどこにありますか",
+      "words": "バス停=ばすてい は=わ,は どこに ありますか",
       "expected_romaji": "basutei wa doko ni arimasu ka",
       "source": {
         "source": "tatoeba",
@@ -45,6 +47,7 @@
       "romaji": "Shinjuku ni iku michi o oshiete kudasai.",
       "it": "Mi dica come arrivare a Shinjuku.",
       "expected_ja": "新宿に行く道を教えてください",
+      "words": "新宿に=しんじゅくに 行く=いく 道を=みちを 教えて=おしえて ください",
       "expected_romaji": "shinjuku ni iku michi o oshiete kudasai",
       "source": {
         "source": "tatoeba",
@@ -64,6 +67,7 @@
       "romaji": "Migi ni magatte kudasai.",
       "it": "Giri a destra, per favore.",
       "expected_ja": "右に曲がってください",
+      "words": "右に=みぎに 曲がって=まがって ください",
       "expected_romaji": "migi ni magatte kudasai",
       "source": {
         "source": "tatoeba",
@@ -82,6 +86,7 @@
       "romaji": "Hidari ni magareba, yūbinkyoku ga mieru.",
       "it": "Girando a sinistra vedrai l'ufficio postale.",
       "expected_ja": "左に曲がれば、郵便局が見える",
+      "words": "左に=ひだりに 曲がれば=まがれば 郵便局が=ゆうびんきょくが 見える=みえる",
       "expected_romaji": "hidari ni magareba, yūbinkyoku ga mieru",
       "source": {
         "source": "tatoeba",
@@ -99,6 +104,7 @@
       "romaji": "Kono chikaku ni toire wa arimasu ka?",
       "it": "C'è un bagno qui vicino?",
       "expected_ja": "この近くにトイレはありますか",
+      "words": "この 近くに=ちかくに トイレ は=わ,は ありますか",
       "expected_romaji": "kono chikaku ni toire wa arimasu ka",
       "source": {
         "source": "tatoeba",
@@ -116,6 +122,7 @@
       "romaji": "Aruku to tōi desu ka.",
       "it": "È distante se vado a piedi?",
       "expected_ja": "歩くと遠いですか",
+      "words": "歩くと=あるくと 遠い=とおい ですか",
       "expected_romaji": "aruku to tōi desu ka",
       "source": {
         "source": "tatoeba",
@@ -134,6 +141,7 @@
       "romaji": "Chikamichi o shiyō.",
       "it": "Prendiamo una scorciatoia.",
       "expected_ja": "近道をしよう",
+      "words": "近道を=ちかみちを しよう",
       "expected_romaji": "chikamichi o shiyō",
       "source": {
         "source": "tatoeba",
@@ -151,6 +159,7 @@
       "romaji": "Michi ni mayotte shimatta.",
       "it": "Mi sono perso.",
       "expected_ja": "道に迷ってしまった",
+      "words": "道に=みちに 迷って=まよって しまった",
       "expected_romaji": "michi ni mayotte shimatta",
       "source": {
         "source": "tatoeba",

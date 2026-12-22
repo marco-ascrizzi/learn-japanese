@@ -11,6 +11,7 @@
       "romaji": "Ohayō gozaimasu.",
       "it": "Buongiorno! (al mattino)",
       "expected_ja": "おはようございます",
+      "words": "おはよう ございます",
       "expected_romaji": "ohayō gozaimasu",
       "source": {
         "source": "tatoeba",
@@ -27,6 +28,7 @@
       "romaji": "Konnichiwa!",
       "it": "Buongiorno! (durante il giorno)",
       "expected_ja": "こんにちは",
+      "words": "こんにちは=こんにちわ,こんにちは",
       "expected_romaji": "konnichiwa",
       "source": {
         "source": "tatoeba",
@@ -43,6 +45,7 @@
       "romaji": "Hajimemashite.",
       "it": "Piacere di conoscerti.",
       "expected_ja": "はじめまして",
+      "words": "はじめまして",
       "expected_romaji": "hajimemashite",
       "source": {
         "source": "tatoeba",
@@ -59,6 +62,7 @@
       "romaji": "Hontō ni arigatō!",
       "it": "Grazie mille!",
       "expected_ja": "本当にありがとう",
+      "words": "本当に=ほんとうに ありがとう",
       "expected_romaji": "hontō ni arigatō",
       "source": {
         "source": "tatoeba",
@@ -75,6 +79,7 @@
       "romaji": "Dō itashimashite.",
       "it": "Prego.",
       "expected_ja": "どういたしまして",
+      "words": "どう いたしまして",
       "expected_romaji": "dō itashimashite",
       "source": {
         "source": "tatoeba",
@@ -91,6 +96,7 @@
       "romaji": "Hontō ni gomen nasai.",
       "it": "Mi dispiace tanto.",
       "expected_ja": "本当にごめんなさい",
+      "words": "本当に=ほんとうに ごめんなさい",
       "expected_romaji": "hontō ni gomen nasai",
       "source": {
         "source": "tatoeba",
@@ -107,6 +113,7 @@
       "romaji": "Sayōnara",
       "it": "Arrivederci",
       "expected_ja": "さようなら",
+      "words": "さようなら=さようなら,さよなら",
       "expected_romaji": "sayōnara",
       "source": {
         "source": "japaneseness",
@@ -123,6 +130,7 @@
       "romaji": "Oyasumi nasai",
       "it": "Buonanotte",
       "expected_ja": "おやすみなさい",
+      "words": "おやすみなさい",
       "expected_romaji": "oyasumi nasai",
       "source": {
         "source": "japaneseness",

@@ -3,7 +3,7 @@
 // Capture = getUserMedia + ScriptProcessorNode: deprecated, but it is the path
 // that was measured working on the target iPhone (logs/iphone-capture-probe.json).
 // The end of the answer is found from the audio level, so no Web Speech session
-// has to share the microphone. Output: 16 kHz mono, the format Azure accepts.
+// has to share the microphone. Output: 16 kHz mono, enough for Whisper.
 
 import { getAudioContext } from '../audio.js';
 

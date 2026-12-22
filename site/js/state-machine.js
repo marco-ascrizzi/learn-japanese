@@ -16,7 +16,7 @@ import * as tts from './speech/tts.js';
 import * as rec from './speech/recognition.js';
 import { parseCommand, HELP_TEXT_IT } from './speech/commands.js';
 import { recordAnswer, isRecorderAvailable, encodeWav, TARGET_RATE } from './speech/recorder.js';
-import { assess, grade, isGradingEnabled } from './speech/grading.js';
+import { assess, grade, verdict, VERDICT_IT, isGradingEnabled } from './speech/grading.js';
 import { playChime, playSamples, stopPlayback } from './audio.js';
 
 /** Milliseconds. guard = 2 s was tuned by the user on the iPhone. */
@@ -225,33 +225,33 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       return null;
     }
 
-    if (!isGradingEnabled()) {
+    const playBack = async () => {
       setState('SPEAKING', 'riascoltati', 'speaking');
       await playSamples(take.samples, TARGET_RATE);
       return null;
-    }
+    };
+    if (!isGradingEnabled()) return playBack();
 
-    setState('GRADING', 'valuto la pronuncia…');
+    setState('GRADING', 'controllo la pronuncia…');
     let result;
     try {
-      result = await assess(encodeWav(take.samples), item.expected_ja ?? item.ja);
+      result = await assess(encodeWav(take.samples), item.words);
     } catch (err) {
-      if (live()) { ui.setStatus(`valutazione non riuscita: ${err.message}`, 'error'); await sleep(timing.notice); }
-      return null;
+      if (!live()) return null;
+      ui.setStatus(`controllo non riuscito: ${err.message}`, 'error');
+      await sleep(timing.notice);
+      return live() ? playBack() : null;
     }
     if (!live()) return null;
-    if (result.status !== 'Success') {
-      ui.setStatus('non ho capito la frase');
-      await say(tts.speakIt('Non ho capito. Riprova.'));
-      return null;
-    }
     ui.showFeedback(result);
-    setState('SPEAKING', `pronuncia: ${result.score} su 100`, 'speaking');
-    const praise = { good: 'Ottimo', fair: 'Abbastanza bene', bad: 'Da ripetere' }[grade(result.score)];
-    await say(tts.speakIt(`${praise}: ${result.score} su cento.`));
-    const weak = result.words.filter((w) => w.error !== 'Insertion' && (w.error !== 'None' || grade(w.score) === 'bad'));
-    if (live() && weak.length && weak.length < result.words.length) {
-      await say(tts.speakIt('Attenzione a:'));
+    const v = verdict(result);
+    setState('SPEAKING', result.heard ? `ho sentito: ${result.heard}` : 'non ho sentito parole', 'speaking');
+    await say(tts.speakIt(`${VERDICT_IT[v]}.`));
+    // Say again, in Japanese, the two weakest words; if all was wrong, the phrase.
+    const weak = result.words.filter((w) => grade(w.score) !== 'good').sort((a, b) => a.score - b.score);
+    if (v === 'bad') { if (live()) await say(tts.speakJa(item.ja, item.romaji)); }
+    else if (v === 'fair' && weak.length) {
+      if (live()) await say(tts.speakIt('Attenzione a:'));
       for (const w of weak.slice(0, 2)) if (live()) await say(tts.speakJa(w.word));
     }
     return null;

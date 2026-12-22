@@ -33,18 +33,27 @@ export async function initGrading() {
 
 export const isGradingEnabled = () => enabled;
 
-/** Grade a WAV against the expected text → { status, score, words[] }. */
-export async function assess(wav, text) {
-  const res = await fetch(`/assess?text=${encodeURIComponent(text)}`, {
+/** Check a WAV against the phrase (item.words) → { heard, score, words[] }. */
+export async function assess(wav, words) {
+  const res = await fetch(`/assess?words=${encodeURIComponent(words)}`, {
     method: 'POST',
     headers: { ...headers(), 'Content-Type': 'audio/wav' },
     body: wav,
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(15000),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
   return data;
 }
 
-/** Agreed thresholds: ≥ 85 good, 60–84 fair, below 60 to repeat. */
-export const grade = (score) => (score >= 85 ? 'good' : score >= 60 ? 'fair' : 'bad');
+/** Calibrated on 135 synthetic recordings (plan.md): a different phrase never
+ *  got above 79, a Japanese voice is almost always above 90. */
+export const grade = (score) => (score >= 90 ? 'good' : score >= 60 ? 'fair' : 'bad');
+
+/** The whole phrase is good only if no single word is clearly off. */
+export function verdict({ score, words }) {
+  const g = grade(score);
+  return g === 'good' && words.some((w) => w.score < 75) ? 'fair' : g;
+}
+
+export const VERDICT_IT = { good: 'Capito bene', fair: 'Quasi', bad: 'Riprova' };

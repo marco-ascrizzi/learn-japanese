@@ -1,8 +1,9 @@
 {
-	// Cloudflare Worker: static site + /assess (pronunciation grading proxy).
+	// Cloudflare Worker: static site + /assess (pronunciation check with Whisper).
 	// https://developers.cloudflare.com/workers/wrangler/configuration/
 	"name": "learn-japanese",
 	"main": "worker/index.js",
+	"ai": { "binding": "AI", "remote": true },
 	"compatibility_date": "2026-12-15",
 	"assets": {
 		"directory": "./site",

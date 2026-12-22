@@ -1,6 +1,7 @@
 {
   "devDependencies": {
     "playwright-core": "^1.66.1",
+    "wanakana": "^5.3.1",
     "wrangler": "^4.173.1"
   },
   "type": "module",

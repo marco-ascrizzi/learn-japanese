@@ -11,6 +11,7 @@
       "romaji": "Ogenki desu ka.",
       "it": "Come sta?",
       "expected_ja": "お元気ですか",
+      "words": "お元気=おげんき ですか",
       "expected_romaji": "ogenki desu ka",
       "source": {
         "source": "tatoeba",
@@ -28,6 +29,7 @@
       "romaji": "Onamae wa nan desu ka?",
       "it": "Come si chiama?",
       "expected_ja": "お名前は何ですか",
+      "words": "お名前=おなまえ は=わ,は 何=なん ですか",
       "expected_romaji": "onamae wa nan desu ka",
       "source": {
         "source": "tatoeba",
@@ -45,6 +47,7 @@
       "romaji": "Watashi wa Itariajin desu.",
       "it": "Sono italiano.",
       "expected_ja": "私はイタリア人です",
+      "words": "私=わたし,わたくし は=わ,は イタリア人=いたりあじん です",
       "expected_romaji": "watashi wa itariajin desu",
       "source": {
         "source": "tatoeba",
@@ -62,6 +65,7 @@
       "romaji": "Mirano shusshin desu.",
       "it": "Vengo da Milano.",
       "expected_ja": "ミラノ出身です",
+      "words": "ミラノ 出身=しゅっしん です",
       "expected_romaji": "mirano shusshin desu",
       "source": {
         "source": "tatoeba",
@@ -79,6 +83,7 @@
       "romaji": "Shumi wa nan desu ka.",
       "it": "Che hobby ha?",
       "expected_ja": "趣味は何ですか",
+      "words": "趣味=しゅみ は=わ,は 何=なん ですか",
       "expected_romaji": "shumi wa nan desu ka",
       "source": {
         "source": "tatoeba",
@@ -97,6 +102,7 @@
       "romaji": "Ii tenki desu ne.",
       "it": "Bella giornata, vero?",
       "expected_ja": "いい天気ですね",
+      "words": "いい 天気=てんき ですね",
       "expected_romaji": "ii tenki desu ne",
       "source": {
         "source": "tatoeba",
@@ -114,6 +120,7 @@
       "romaji": "Atsui desu.",
       "it": "Fa caldo.",
       "expected_ja": "暑いです",
+      "words": "暑い=あつい です",
       "expected_romaji": "atsui desu",
       "source": {
         "source": "tatoeba",
@@ -131,6 +138,7 @@
       "romaji": "Samui desu.",
       "it": "Fa freddo.",
       "expected_ja": "寒いです",
+      "words": "寒い=さむい です",
       "expected_romaji": "samui desu",
       "source": {
         "source": "tatoeba",
@@ -148,6 +156,7 @@
       "romaji": "Yoi shūmatsu o!",
       "it": "Buon fine settimana!",
       "expected_ja": "よい週末を",
+      "words": "よい=よい,いい 週末を=しゅうまつを",
       "expected_romaji": "yoi shūmatsu o",
       "source": {
         "source": "tatoeba",
@@ -165,6 +174,7 @@
       "romaji": "Mata ashita.",
       "it": "A domani.",
       "expected_ja": "また明日",
+      "words": "また 明日=あした,あす",
       "expected_romaji": "mata ashita",
       "source": {
         "source": "tatoeba",

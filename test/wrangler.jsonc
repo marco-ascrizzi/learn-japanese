@@ -1,0 +1,7 @@
+{
+	// Used only by test/browser.mjs: no connection to Cloudflare, no quota used.
+	"name": "learn-japanese-test",
+	"main": "fake-ai-worker.js",
+	"compatibility_date": "2026-12-15",
+	"assets": { "directory": "../site", "run_worker_first": ["/assess", "/_calls"] }
+}

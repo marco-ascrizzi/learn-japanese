@@ -154,12 +154,12 @@ q { quotes: "«" "»"; color: var(--paper); }
 .romaji { margin-top: 0.75rem; font-size: 1.35rem; color: var(--soft); text-wrap: balance; }
 .it { margin-top: 0.35rem; font-size: 1.35rem; text-wrap: balance; }
 
-.feedback { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
-.score { font-size: 3rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.words { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; }
+.feedback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+.verdict { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.words { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; list-style: none; padding: 0; }
 .words li { display: grid; padding: 0.3rem 0.65rem; border-radius: 0.6rem; background: var(--raised); border-bottom: 3px solid; }
 .word { font: 1.3rem/1.3 var(--mincho); color: var(--paper); }
-.word-score { font-size: 0.95rem; }
+.heard { font-size: 0.95rem; }
 .good { color: var(--good); } .fair { color: var(--fair); } .bad { color: var(--bad); }
 
 .done .ja { font-size: clamp(2rem, 10vw, 3.5rem); }
