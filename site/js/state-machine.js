@@ -1,6 +1,6 @@
 // state-machine.js — the lesson loop:
 //
-//   speak the phrase → (pronunciation turn: record → grade or play back)
+//   speak Italian, then Japanese → (pronunciation turn: record → grade or play back)
 //   → guard pause → listen for a command → repeat
 //
 // Rules, learned on the real iPhone (archived.md §3.3, §8):
@@ -20,7 +20,7 @@ import { assess, grade, isGradingEnabled } from './speech/grading.js';
 import { playChime, playSamples, stopPlayback } from './audio.js';
 
 /** Milliseconds. guard = 2 s was tuned by the user on the iPhone. */
-export const timing = { guard: 2000, tts: 15000, relisten: 300, notice: 1200, listen: rec.LISTEN_TIMEOUT_MS };
+export const timing = { guard: 2000, tts: 15000, relisten: 300, notice: 1200, transcript: 1000, listen: rec.LISTEN_TIMEOUT_MS };
 
 const MAX_SILENCES = 4;
 const DENIED = new Set(['not-allowed', 'service-not-allowed']);
@@ -100,8 +100,9 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       if (!live()) return;
 
       if (speak) {
-        const ok = await present(token);
+        const { ok, cmd } = await present(token);
         if (!live()) return;
+        if (cmd) { silences = 0; speak = await dispatch(cmd); continue; }
         if (!rec.isRecognitionAvailable()) {
           idle('comandi vocali non disponibili qui: usa i pulsanti');
           return;
@@ -142,53 +143,92 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
     }
   }
 
-  /** Speak the current phrase (or the end-of-lesson message). False if silent. */
+  /** Speak the translation and the phrase (or the end-of-lesson message).
+   *  → { ok: was it audible, cmd: command said during the pronunciation turn } */
   async function present(token) {
     if (ui.isFinished()) {
       setState('SPEAKING', 'lezione finita', 'speaking');
-      return (await say(tts.speakIt(ui.hasNextLesson()
+      const said = await say(tts.speakIt(ui.hasNextLesson()
         ? 'Lezione finita. Di\' prossima per continuare, o ripeti per rifarla.'
-        : 'Hai finito tutte le lezioni. Di\' ripeti per rifare questa, o esci.'))) === 'end';
+        : 'Hai finito tutte le lezioni. Di\' ripeti per rifare questa, o esci.'));
+      return { ok: said === 'end' };
     }
     const item = ui.getCurrentItem();
     ui.clearFeedback();
     setState('SPEAKING', 'ascolta', 'speaking');
-    const spoken = (await say(tts.speakJa(item.ja, item.romaji))) === 'end';
-    if (gen !== token) return spoken;
-    if (!spoken) ui.setStatus('audio non disponibile', 'error');
-    if (ui.isPractice()) await practiceTurn(item, token);
-    return spoken;
+    await say(tts.speakIt(item.it));
+    if (gen !== token) return { ok: false };
+    const ok = (await say(tts.speakJa(item.ja, item.romaji))) === 'end';
+    if (gen !== token) return { ok };
+    if (!ok) ui.setStatus('audio non disponibile', 'error');
+    return { ok, cmd: ui.isPractice() ? await practiceTurn(item, token) : null };
   }
 
-  /** Record the user's repetition, then grade it or play it back. */
+  /** Listen for a command while recording. The probe on the target iPhone showed
+   *  that both can use the mic at once (logs/iphone-capture-probe.json); if
+   *  recognition fails, the recording simply goes on without it. */
+  function listenWhileRecording(onCommand) {
+    let interim = '';
+    let finish;
+    const done = new Promise((resolve) => { finish = resolve; });
+    const heard = (text) => {
+      const cmd = parseCommand(text);
+      // Japanese misheard as Italian must not count: only short sentences, and
+      // a lesson number needs the word "lezione" (はい、せい… can sound like "sei").
+      const sure = cmd && text.trim().split(/\s+/).length <= 5 && (cmd.intent !== 'start-lesson' || /lezione/i.test(text));
+      return sure ? cmd : null;
+    };
+    rec.startRecognition({
+      onInterim: (t) => { interim = t; },
+      onResult: (t) => { const cmd = heard(t); if (cmd) onCommand(); finish(cmd); },
+      onNomatch: () => finish(null), onError: () => finish(null), onGiveUp: () => finish(null),
+    }, { timeoutMs: timing.listen });
+    /** The command said, if any; waits briefly for a late transcript. */
+    return () => Promise.race([done, sleep(timing.transcript).then(() => heard(interim))]);
+  }
+
+  /** Record the user's repetition, then grade it or play it back.
+   *  Resolves with a command if the user said one instead, else null. */
   async function practiceTurn(item, token) {
     const live = () => gen === token;
-    if (!isRecorderAvailable()) { ui.setStatus('registrazione non disponibile', 'error'); return; }
+    if (!isRecorderAvailable()) { ui.setStatus('registrazione non disponibile', 'error'); return null; }
+    setState('GUARD', 'un attimo…');
+    await sleep(timing.guard); // recognition needs the pause after speech
+    if (!live()) return null;
     const abort = (recording = new AbortController());
     let take;
+    let command = async () => null;
     setState('RECORDING', 'preparo il microfono…');
     try {
       take = await recordAnswer({
         signal: abort.signal,
         onReady: () => {
-          if (live()) { setState('RECORDING', 'ora ripeti tu', 'listening'); playChime(); }
+          if (!live()) return;
+          setState('RECORDING', 'ora ripeti tu', 'listening');
+          playChime();
+          if (rec.isRecognitionAvailable()) command = listenWhileRecording(() => abort.abort());
         },
       });
     } catch (err) {
       if (live()) { ui.setStatus(err?.name === 'NotAllowedError' ? DENIED_TEXT : 'registrazione non riuscita', 'error'); await sleep(timing.notice); }
-      return;
+      return null;
     }
-    if (!live()) return;
+    if (!live()) return null;
+    const cmd = await command();
+    if (!live()) return null;
+    await rec.stopRecognition();
+    if (!live()) return null;
+    if (cmd) return cmd;
     if (take.reason !== 'speech-end' && take.reason !== 'max') {
       ui.setStatus('non ti ho sentito');
       await sleep(timing.notice);
-      return;
+      return null;
     }
 
     if (!isGradingEnabled()) {
       setState('SPEAKING', 'riascoltati', 'speaking');
       await playSamples(take.samples, TARGET_RATE);
-      return;
+      return null;
     }
 
     setState('GRADING', 'valuto la pronuncia…');
@@ -197,13 +237,13 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       result = await assess(encodeWav(take.samples), item.expected_ja ?? item.ja);
     } catch (err) {
       if (live()) { ui.setStatus(`valutazione non riuscita: ${err.message}`, 'error'); await sleep(timing.notice); }
-      return;
+      return null;
     }
-    if (!live()) return;
+    if (!live()) return null;
     if (result.status !== 'Success') {
       ui.setStatus('non ho capito la frase');
       await say(tts.speakIt('Non ho capito. Riprova.'));
-      return;
+      return null;
     }
     ui.showFeedback(result);
     setState('SPEAKING', `pronuncia: ${result.score} su 100`, 'speaking');
@@ -214,6 +254,7 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       await say(tts.speakIt('Attenzione a:'));
       for (const w of weak.slice(0, 2)) if (live()) await say(tts.speakJa(w.word));
     }
+    return null;
   }
 
   /** Apply a command. Returns whether the loop should speak the phrase again:
@@ -287,7 +328,11 @@ export function createStateMachine({ keepAwake = () => {} } = {}) {
       await dispatch({ intent });
       if (gen !== token) return; // dispatch already started something else
       if (looping) { run(); return; }
-      await present(token);
+      let { cmd } = await present(token);
+      while (cmd && gen === token) {
+        await dispatch(cmd);
+        if (gen === token) ({ cmd } = await present(token));
+      }
       if (gen === token) idle();
     },
     /** Home screen: listen once for "lezione N" or "riprendi". */

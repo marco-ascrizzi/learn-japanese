@@ -77,7 +77,7 @@ async function open({ path = '/', speech = true, storage, size = { width: 390, h
     window.SpeechRecognition = SR || undefined; window.webkitSpeechRecognition = SR || undefined;
   }, { speech, storage });
   await page.goto(BASE + path);
-  await page.evaluate(async () => { Object.assign((await import('/js/state-machine.js')).timing, { guard: 30, relisten: 10, notice: 40, listen: 400 }); });
+  await page.evaluate(async () => { Object.assign((await import('/js/state-machine.js')).timing, { guard: 30, relisten: 10, notice: 40, transcript: 60, listen: 400 }); });
   await page.waitForSelector('.lesson');
   page.ja = () => page.textContent('#item-ja');
   page.status = () => page.textContent('#status-text');
@@ -96,10 +96,11 @@ const scenarios = {
     await p.say('inizia la lezione 2');
     check('home voice command opens lesson 2', await p.until(() => document.querySelector('#lesson-title').textContent === 'Indicazioni stradali'));
     await p.listening(); await p.shot('lesson-listening');
-    check('phrase is spoken', (await p.evaluate(() => spoken)).includes('駅はどこですか。'));
+    const said = await p.evaluate(() => spoken);
+    check('Italian first, then Japanese', said.join('|') === "Dov'è la stazione?|駅はどこですか。", said);
     await p.say('eki wa doko');
     await p.waitForTimeout(250);
-    check('repeating in Japanese keeps listening without re-reading', (await p.evaluate(() => spoken.length)) === 1, await p.evaluate(() => spoken));
+    check('repeating in Japanese keeps listening without re-reading', (await p.evaluate(() => spoken.length)) === 2, await p.evaluate(() => spoken));
     await p.say('avanti');
     check('«avanti» moves on', await p.until(() => document.querySelector('#lesson-count').textContent === '2 di 9'));
     await p.say('più lento');
@@ -168,12 +169,31 @@ const scenarios = {
     check('then listens for commands', await p.listening());
     check('no page errors', !p.errors.length, p.errors);
   },
+  async commandWhileRecording() {
+    const p = await open({ storage: { practice: true } });
+    const recording = () => p.until(() => document.querySelector('#status-text').textContent === 'ora ripeti tu');
+    await p.evaluate(() => { window.seen = []; new MutationObserver(() => seen.push(document.querySelector('#status-text').textContent))
+      .observe(document.querySelector('#status-text'), { childList: true }); });
+    await p.click('.lesson >> nth=0');
+    await recording(); await p.evaluate(() => hear.push('avanti'));
+    check('«avanti» while recording moves on', await p.until(() => document.querySelector('#lesson-count').textContent === '2 di 8'));
+    check('and is not played back', !(await p.evaluate(() => seen)).includes('riascoltati'));
+    await recording(); await p.evaluate(() => hear.push('più lento'));
+    check('«più lento» while recording', await p.until(() => document.querySelector('#btn-slow').ariaPressed === 'true'));
+    await recording(); await p.evaluate(() => hear.push('sei'));
+    check('a misheard number is not a command', await p.until(() => seen.includes('riascoltati')), await p.evaluate(() => seen));
+    check('and the lesson stays', (await p.textContent('#lesson-count')) === '2 di 8');
+    await p.listening(); await p.click('#btn-play'); // pause, then one phrase by button
+    await p.click('#btn-repeat'); await recording(); await p.evaluate(() => hear.push('ferma'));
+    check('«ferma» while recording pauses', await p.until(() => document.querySelector('#status-text').textContent.startsWith('in pausa')));
+    check('no page errors', !p.errors.length, p.errors);
+  },
   async degraded() {
     const p = await open({ speech: false, storage: { lessonId: '01-saluti', itemIndex: 3 } });
     check('progress saved by the old version is kept', (await p.textContent('#btn-resume')).includes('frase 4'));
     await p.click('.lesson >> nth=0');
     check('no speech recognition: reads once, points to buttons', await p.until(() => document.querySelector('#status-text').textContent.includes('usa i pulsanti')));
-    check('phrase read once', (await p.evaluate(() => spoken.length)) === 1);
+    check('phrase read once', (await p.evaluate(() => spoken.length)) === 2);
     const q = await open();
     await q.click('.lesson >> nth=0');
     check('silence ends in pause, not in a hang', await q.until(() => document.querySelector('#status-text').textContent.startsWith('non ti sento')));
